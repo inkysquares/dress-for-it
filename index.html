@@ -174,10 +174,14 @@ header{padding:18px 0 14px}
 .wtab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .wtab tr:last-child td{border-bottom:0}
 .wtab input,.wtab select{height:40px;border:1px solid var(--line);border-radius:9px;background:transparent;padding:0 8px;font-size:16px;width:100%}
-.wtab input[type=number]{width:76px}
+.wtab input[type=number]{width:72px}
+.wtab td.mt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wtab td.mt select{width:auto}
+.rng{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:14px}.nost{color:var(--mute);font-size:13px;padding:0 6px}
+.wprev{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:10px}.wprev p{margin:0;color:var(--mute);font-size:14px}
+.wtab tr.new td{background:light-dark(#fff8e1,#2a2618)}
 .wtab input[type=color]{width:40px;padding:2px;cursor:pointer}
 .wtab .x{border:0;background:none;width:40px;height:40px;border-radius:9px;color:var(--mute);font-size:18px}
-.wtab tr.on td:first-child{box-shadow:inset 4px 0 var(--t)}
+.wtab tr.worn td:first-child{box-shadow:inset 4px 0 var(--t)}
 .wbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:500}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -185,14 +189,15 @@ details{margin-top:14px}
 summary{cursor:pointer;color:var(--mute);min-height:32px}
 textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px;font:13px/1.4 ui-monospace,monospace}
 @media(max-width:720px){.wtab thead{display:none}.wtab tr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;padding:10px 8px;border-bottom:1px solid var(--line)}
-.wtab td{border:0;padding:0}.wtab td.nm{grid-column:2}.wtab td:last-child{grid-row:1;grid-column:3}.wtab td.mt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 60px 60px;gap:6px}.wtab td.mt input[type=number]{width:100%}}
+.wtab td{border:0;padding:0}.wtab td.nm{grid-column:2}.wtab td:last-child{grid-row:1;grid-column:3}.wtab td.mt{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wtab td.mt select{width:100%}.rng input[type=number]{width:100%;min-width:0}.rng{display:flex}.rng span:last-child{display:none}}
 </style>
 <section class="wrap ward" id="vWard" hidden>
   <a class="back" href="#">‹ Back to forecast</a>
   <div class="seg" id="wmode" role="group" aria-label="Wardrobe" style="margin-bottom:12px"><button data-v="run">Running</button><button data-v="work">Outdoors</button></div>
   <h2 id="wtitle">My running wardrobe</h2>
+  <div class="card wprev" id="wprev" hidden><div class="tfig"><svg id="wpfig" viewBox="0 0 200 330" aria-label="Preview"></svg></div><p id="wptx"></p></div>
   <p>Worn when “dress for” is in range and the condition matches. Blank = no limit.</p>
-  <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · condition · from–to °F</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
+  <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · style · condition · range</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
   <div class="wbtns"><button class="btn pri" id="add">Add item</button><button class="btn" id="fsave">Save to file</button><label class="btn" style="cursor:pointer">Load from file<input type="file" id="fload" accept=".json,application/json" hidden></label><button class="btn" id="reset">Reset this list to defaults</button></div>
   <details><summary>Back up or move your wardrobe to another device</summary>
     <textarea id="json" spellcheck="false"></textarea>
@@ -381,7 +386,14 @@ function outfit(w,m=S.mode,x=0){
 function why(it,c){if(it.when)return CONDS[it.when];if(it.min!=null&&it.max!=null)return it.min+'–'+it.max+'°F';if(it.min!=null)return it.min+'°F and up';if(it.max!=null)return'below '+it.max+'°F';return'always'}
 
 /* ---------- figure ---------- */
-const sleeve=n=>/vest|singlet|tank/i.test(n)?0:/long|thermal|hood|fleece|jacket|shell|flannel|base layer/i.test(n)?1:/short|tee|t-shirt/i.test(n)?.32:1;
+const TOP={none:'Sleeveless / vest',short:'Short sleeve',long:'Long sleeve'};
+const STY={head:{cap:'Cap / visor',beanie:'Beanie',band:'Headband'},base:TOP,shirt:TOP,mid:TOP,outer:TOP,bottom:{short:'Shorts',knee:'Knee length',long:'Full length'}};
+function styleOf(it){if(it.style&&STY[it.slot]&&STY[it.slot][it.style])return it.style;const n=it.name;
+  if(it.slot==='head')return/beanie|knit|toque/i.test(n)?'beanie':/band|ear/i.test(n)?'band':'cap';
+  if(it.slot==='bottom')return/short/i.test(n)?'short':/half|capri|3\/4|knee/i.test(n)?'knee':'long';
+  if(STY[it.slot]===TOP)return/vest|singlet|tank|sleeveless/i.test(n)?'none':/long|thermal|hood|fleece|jacket|shell|flannel|base layer|atom|puffer/i.test(n)?'long':/short|tee|t-shirt/i.test(n)?'short':'long';
+  return''}
+const sleeve=it=>({none:0,short:.32,long:1})[styleOf(it)]??1;
 function figure(o){
   const P=o.pick,skin='#e8b996',dk='rgba(0,0,0,.18)';
   const arm=(x1,x2,len,col,w)=>`<line x1="${x1}" y1="84" x2="${x1+(x2-x1)*len}" y2="${84+96*len}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -392,7 +404,7 @@ function figure(o){
   s+=`<line x1="88" y1="178" x2="84" y2="310" stroke="${skin}" stroke-width="20" stroke-linecap="round"/><line x1="112" y1="178" x2="116" y2="310" stroke="${skin}" stroke-width="20" stroke-linecap="round"/>`;
   if(P.feet)s+=`<rect x="74" y="292" width="20" height="16" rx="5" fill="${P.feet.color}"/><rect x="106" y="292" width="20" height="16" rx="5" fill="${P.feet.color}"/>`;
   s+=`<path d="M70 312q14-8 26 0v8H70z" fill="#2a2d33"/><path d="M104 312q12-8 26 0v8h-26z" fill="#2a2d33"/>`;
-  if(P.bottom){const sh=/short/i.test(P.bottom.name),y=sh?222:304,c=P.bottom.color;
+  if(P.bottom){const bs=styleOf(P.bottom),sh=bs==='short',y=sh?222:bs==='knee'?262:304,c=P.bottom.color;
     s+=`<path d="M74 168H126L${sh?129:126} ${y}H${sh?103:105}L100 196L${sh?97:95} ${y}H${sh?71:74}Z" fill="${c}"/><path d="M100 196V${y}" stroke="${dk}" stroke-width="1.5"/>`}
   // arms (skin)
   s+=arm(70,52,1,skin,15)+arm(130,148,1,skin,15);
@@ -400,10 +412,10 @@ function figure(o){
   s+=`<rect x="92" y="56" width="16" height="20" fill="${skin}"/>`;
   const layers=['base','shirt','mid','outer'].filter(k=>P[k]);
   if(!layers.length)s+=`<path d="M72 78Q100 70 128 78L124 176H76Z" fill="${skin}"/>`;
-  layers.forEach((k,i)=>{const it=P[k],e=i*2,L=sleeve(it.name),c=it.color,single=/singlet|tank/i.test(it.name);
+  layers.forEach((k,i)=>{const it=P[k],e=i*2,L=sleeve(it),c=it.color,single=k==='base'&&!L;
     if(L)s+=arm(70-e/2,52-e/2,L,c,16+e)+arm(130+e/2,148+e/2,L,c,16+e);
     s+=single?`<path d="M80 76Q100 88 120 76L126 178H74Z" fill="${c}"/>`:`<path d="M${70-e} ${77-e/2}Q100 ${68-e} ${130+e} ${77-e/2}L${126+e/2} ${178+e/2}H${74-e/2}Z" fill="${c}"/>`;
-    if(k==='outer'&&!/vest/i.test(it.name))s+=`<path d="M100 ${70-e}V${178+e/2}" stroke="${dk}" stroke-width="2"/><path d="M88 ${70-e}L100 84L112 ${70-e}" fill="none" stroke="${dk}" stroke-width="2"/>`;
+    if(k==='outer'&&L)s+=`<path d="M100 ${70-e}V${178+e/2}" stroke="${dk}" stroke-width="2"/><path d="M88 ${70-e}L100 84L112 ${70-e}" fill="none" stroke="${dk}" stroke-width="2"/>`;
     if(/reflect|hi-vis/i.test(it.name))s+=`<path d="M78 130H122M78 150H122" stroke="#fff" stroke-width="4"/>`;
   });
   if(o.extras.some(x=>/reflect|hi-vis/i.test(x.name)))s+=`<path d="M84 74L100 120L116 74M76 140H124" stroke="${o.extras.find(x=>/reflect|hi-vis/i.test(x.name)).color}" stroke-width="6" fill="none"/>`;
@@ -413,8 +425,8 @@ function figure(o){
   s+=`<circle cx="100" cy="38" r="22" fill="${skin}"/>`;
   if(P.neck)s+=`<rect x="88" y="54" width="24" height="18" rx="6" fill="${P.neck.color}"/>`;
   if(P.head){const n=P.head.name,c=P.head.color;
-    if(/beanie|knit|toque/i.test(n))s+=`<path d="M77 36A23 23 0 0 1 123 36V38H77Z" fill="${c}"/><rect x="76" y="32" width="48" height="8" rx="4" fill="${c}"/><circle cx="100" cy="12" r="5" fill="${c}"/>`;
-    else if(/band|ear/i.test(n))s+=`<rect x="77" y="26" width="46" height="10" rx="5" fill="${c}"/>`;
+    const hs=styleOf(P.head);if(hs==='beanie')s+=`<path d="M77 36A23 23 0 0 1 123 36V38H77Z" fill="${c}"/><rect x="76" y="32" width="48" height="8" rx="4" fill="${c}"/><circle cx="100" cy="12" r="5" fill="${c}"/>`;
+    else if(hs==='band')s+=`<rect x="77" y="26" width="46" height="10" rx="5" fill="${c}"/>`;
     else s+=`<path d="M78 32A22 20 0 0 1 122 32Z" fill="${c}"/><path d="M78 32H136Q132 38 120 37H78Z" fill="${c}"/>`}
   if(o.extras.some(x=>/sunglass/i.test(x.name)))s+=`<rect x="86" y="36" width="12" height="7" rx="3" fill="#15171b"/><rect x="102" y="36" width="12" height="7" rx="3" fill="#15171b"/><path d="M98 39H102" stroke="#15171b" stroke-width="2"/>`;
   return s;
@@ -461,8 +473,9 @@ function render(){
 function renderWard(o){
   o=o||(S.wx?outfit(S.wx[S.sel]):null);const worn=new Set(o?[...Object.values(o.pick),...o.extras].map(x=>x.id):[]);
   const opt=(m,v)=>Object.entries(m).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
-  $('wbody').innerHTML=S.ward[S.mode].map(it=>`<tr data-id="${esc(it.id)}" class="${worn.has(it.id)?'on':''}"><td><input type="color" data-f="color" value="${esc(it.color)}" aria-label="Colour"></td><td class="nm"><input data-f="name" value="${esc(it.name)}" aria-label="Item name"></td><td class="mt"><select data-f="slot" aria-label="Slot">${opt(SLOTS,it.slot)}</select><select data-f="when" aria-label="Condition">${opt(CONDS,it.when||'')}</select><input type="number" data-f="min" value="${it.min??''}" placeholder="from" aria-label="From °F"><input type="number" data-f="max" value="${it.max??''}" placeholder="to" aria-label="Up to °F"></td><td><button class="x" aria-label="Remove">✕</button></td></tr>`).join('');
+  $('wbody').innerHTML=S.ward[S.mode].map(it=>`<tr data-id="${esc(it.id)}" class="${worn.has(it.id)?'worn':''}"><td><input type="color" data-f="color" value="${esc(it.color)}" aria-label="Colour"></td><td class="nm"><input data-f="name" value="${esc(it.name)}" aria-label="Item name"></td><td class="mt"><select data-f="slot" aria-label="Slot">${opt(SLOTS,it.slot)}</select>${STY[it.slot]?`<select data-f="style" aria-label="Style">${opt(STY[it.slot],styleOf(it))}</select>`:'<span class="nost">No style</span>'}<select data-f="when" aria-label="Condition">${opt(CONDS,it.when||'')}</select><span class="rng"><input type="number" data-f="min" value="${it.min??''}" placeholder="from" aria-label="From °F"><span>–</span><input type="number" data-f="max" value="${it.max??''}" placeholder="to" aria-label="Up to °F"><span>°F</span></span></td><td><button class="x" aria-label="Remove">✕</button></td></tr>`).join('');
   $('json').value=JSON.stringify(S.ward);
+  if(o){$('wprev').hidden=false;$('wpfig').innerHTML=figure(o);$('wpfig').parentNode.style.background=rgb(tcol(o.eff));$('wptx').textContent=(S.sel===0?'Right now':fmtH(S.wx[S.sel].t))+' in '+placeName(S.place)+', dressing for '+o.eff+'°F. Edits show here instantly.'}
 }
 
 /* ---------- events ---------- */
@@ -490,15 +503,15 @@ const scr=d=>$('strip').scrollBy({left:d*$('strip').clientWidth*.8,behavior:'smo
 $('prev').onclick=()=>scr(-1);$('next').onclick=()=>scr(1);
 document.addEventListener('keydown',e=>{if(!S.wx||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'&&S.sel<S.wx.length-1){S.sel++;render()}if(e.key==='ArrowLeft'&&S.sel>0){S.sel--;render()}});
 $('wbody').addEventListener('change',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;const it=S.ward[S.mode].find(x=>x.id===tr.dataset.id);if(!it)return;
-  let v=e.target.value;if(f==='min'||f==='max')v=v===''?null:+v;it[f]=v;save();render()});
+  let v=e.target.value;if(f==='min'||f==='max')v=v===''?null:+v;it[f]=v;if(f==='slot')delete it.style;save();render()});
 $('wbody').addEventListener('click',e=>{if(!e.target.closest('.x'))return;const id=e.target.closest('tr').dataset.id;S.ward[S.mode]=S.ward[S.mode].filter(x=>x.id!==id);save();render()});
-$('add').onclick=()=>{S.ward[S.mode].push({id:'u'+Date.now(),slot:'extra',name:'New item',color:'#888888',min:null,max:null,when:''});save();render();const ins=$('wbody').querySelectorAll('input[data-f=name]');ins[ins.length-1].select()};
+$('add').onclick=()=>{const id='u'+Date.now();S.ward[S.mode].unshift({id,slot:'base',style:'short',name:'New item',color:'#888888',min:null,max:null,when:''});save();render();const tr=$('wbody').querySelector(`tr[data-id="${id}"]`);tr.classList.add('new');tr.scrollIntoView({behavior:'smooth',block:'center'});tr.querySelector('input[data-f=name]').select()};
 let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to reset';setTimeout(()=>{armed=false;$('reset').textContent='Reset this list to defaults'},3000);return}armed=false;S.ward[S.mode]=mk(S.mode);save();render()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('jmsg').textContent='Copied.'}catch(e){$('json').select();$('jmsg').textContent='Select-all is on, copy it manually.'}};
 $('fsave').onclick=()=>{const b=new Blob([JSON.stringify(S.ward,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-wardrobe.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('fload').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('json').value=await f.text();e.target.value='';$('load').click();$('wbody').scrollIntoView({behavior:'smooth'})};
 $('load').onclick=()=>{try{const j=JSON.parse($('json').value);if(!Array.isArray(j.run)||!Array.isArray(j.work))throw 0;
-  const clean=a=>a.map((x,i)=>({id:String(x.id||'i'+i+Date.now()),slot:SLOTS[x.slot]?x.slot:'extra',name:String(x.name||'Item'),color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#888888',min:x.min==null||x.min===''?null:+x.min,max:x.max==null||x.max===''?null:+x.max,when:CONDS[x.when]!==undefined?x.when:''}));
+  const clean=a=>a.map((x,i)=>({style:typeof x.style==='string'?x.style:'',id:String(x.id||'i'+i+Date.now()),slot:SLOTS[x.slot]?x.slot:'extra',name:String(x.name||'Item'),color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#888888',min:x.min==null||x.min===''?null:+x.min,max:x.max==null||x.max===''?null:+x.max,when:CONDS[x.when]!==undefined?x.when:''}));
   S.ward={run:clean(j.run),work:clean(j.work)};save();render();$('jmsg').textContent='Loaded.'}catch(e){$('jmsg').textContent='That doesn’t look like a wardrobe backup.'}};
 
 /* ---------- chart ---------- */
