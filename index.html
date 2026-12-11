@@ -91,9 +91,9 @@ header{padding:18px 0 14px}
 
 <style>
 .hero{background:var(--t);color:var(--on);transition:background .6s,color .6s}
-.hgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:'fig info' 'fig items';grid-template-rows:auto 1fr;column-gap:clamp(16px,4vw,48px);padding:clamp(20px,3vw,36px) 0}.info{grid-area:info}.hgrid .fig{grid-area:fig;align-self:center}.hgrid .items{grid-area:items;align-self:start}
+.hgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:'fig info' 'fig items';grid-template-rows:auto 1fr;column-gap:clamp(16px,4vw,48px);padding:clamp(20px,3vw,36px) 0}.info{grid-area:info}.hgrid .fig{grid-area:fig;align-self:center;margin-bottom:24px}.hgrid .items{grid-area:items;align-self:start}
 .fig{position:relative;aspect-ratio:200/330;max-height:440px;width:100%}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .where{font-size:15px;opacity:.85}
 .when{font-size:clamp(30px,5vw,48px);font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:2px 0 6px;text-wrap:balance}
 .stats{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;opacity:.92;margin-bottom:14px}
@@ -105,7 +105,7 @@ header{padding:18px 0 14px}
 .items li{display:flex;gap:10px;align-items:center;background:#ffffff1f;border-radius:12px;padding:9px 12px}
 .items .sw{width:16px;height:16px;border-radius:5px;flex:none;box-shadow:0 0 0 2px #ffffff80}
 .items small{display:block;opacity:.75;font-size:13px;line-height:1.2}
-@media(max-width:640px){.hgrid{grid-template-columns:1fr;grid-template-areas:'info' 'fig' 'items';grid-template-rows:auto}.hgrid .fig{max-height:300px;justify-self:center;width:62%;margin:4px 0 14px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.items li{padding:8px 10px;font-size:15px}
+@media(max-width:640px){.hgrid{grid-template-columns:1fr;grid-template-areas:'info' 'fig' 'items';grid-template-rows:auto}.hgrid .fig{max-height:300px;justify-self:center;width:62%;margin:4px 0 32px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.items li{padding:8px 10px;font-size:15px}
 #pref{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}#pref button{font-size:13px;padding:6px 2px;line-height:1.15}}
 </style>
 <div class="wrap ctrls mctrl">
@@ -127,7 +127,7 @@ header{padding:18px 0 14px}
         <div class="dress" id="dress"></div>
         <div class="adv" id="adv"></div>
       </div>
-      <div class="fig"><svg id="fig" viewBox="0 0 200 330" role="img" aria-label="Outfit figure"></svg></div>
+      <div class="fig"><svg id="fig" viewBox="0 0 200 330" role="img" aria-label="Outfit figure"></svg><button class="cust" id="cust" type="button" aria-label="Customize figure"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button></div>
       <ul class="items" id="items"></ul>
     </div>
   </div>
@@ -181,6 +181,12 @@ header{padding:18px 0 14px}
 .radd{justify-self:start;border:0;background:none;color:var(--ink);font-weight:500;font-size:14px;padding:6px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
 .rng{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:14px}.nost{color:var(--mute);font-size:13px;padding:0 6px}
 .wprev{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:10px}.wprev p{margin:0;color:var(--mute);font-size:14px}
+.cust{position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;background:#ffffff33;color:inherit;font-size:13px;font-weight:500;padding:7px 11px;min-height:34px;backdrop-filter:blur(4px)}
+.cust:hover{background:#ffffff4d}
+#lookDlg{border:0;border-radius:20px;width:min(520px,calc(100% - 20px));max-height:85vh;padding:16px 18px 20px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+#lookDlg::backdrop{background:#0008}
+.dlgh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.dlgh h3{margin:0;font-size:18px;font-weight:600}
+@media(max-width:600px){#lookDlg{margin:auto auto 0;width:100%;max-width:none;border-radius:20px 20px 0 0}}
 .look{margin:0 0 16px}.look summary{color:var(--mute);font-size:15px;min-height:40px;display:flex;align-items:center}
 .lrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 0}.lb{width:84px;font-size:14px;color:var(--mute)}
 .sws{display:flex;gap:8px;flex-wrap:wrap}.sws button{width:36px;height:36px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}.sws button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
@@ -203,11 +209,13 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
   <h2 id="wtitle">My running wardrobe</h2>
   <div class="card wprev" id="wprev" hidden><div class="tfig"><svg id="wpfig" viewBox="0 0 200 330" aria-label="Preview"></svg></div><p id="wptx"></p></div>
   <details class="look" id="look"><summary>Customize figure</summary>
+    <div id="lookBody">
     <div class="lrow"><span class="lb">Body</span><div class="seg" id="lBody"><button data-v="m">Male</button><button data-v="f">Female</button></div></div>
     <div class="lrow"><span class="lb">Skin</span><div class="sws" id="lSkin"></div></div>
     <div class="lrow"><span class="lb">Hair</span><div class="seg" id="lHair"><button data-v="none">None</button><button data-v="short">Short</button><button data-v="long">Long</button><button data-v="pony">Ponytail</button></div></div>
     <div class="lrow"><span class="lb">Hair color</span><div class="sws" id="lHc"></div></div>
     <div class="lrow"><span class="lb">Starter</span><div><button class="btn" id="lStart" type="button"></button><div class="note" style="margin-top:4px">Replaces both lists with the starter wardrobe for this body type.</div></div></div>
+    </div>
   </details>
   <p>An item is worn when any of its conditions match. Blank range = no limit.</p>
   <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · style · when to wear</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
@@ -300,6 +308,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
   </div>
   <div id="rRes"></div>
 </section>
+<dialog id="lookDlg" aria-label="Customize figure"><div class="dlgh"><h3>Customize figure</h3><button class="btn pri" id="lookDone" type="button">Done</button></div><div id="lookSlot"></div></dialog>
 <script>
 {
 const SLOTS={head:'Head',neck:'Neck',base:'Base top',shirt:'Shirt',mid:'Mid layer',outer:'Outer layer',bottom:'Bottoms',hands:'Hands',feet:'Feet',extra:'Extras'};
@@ -803,6 +812,11 @@ const setLook=(k,v)=>{LOOK[k]=v;ls.set('look',LOOK);renderLook();render()};
 [['lBody','body'],['lHair','hair'],['lSkin','skin'],['lHc','hc']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLook(k,b.dataset.v)}));
 let lArm=false;$('lStart').onclick=()=>{if(!lArm){lArm=true;$('lStart').textContent='Tap again to replace both lists';setTimeout(()=>{lArm=false;renderLook()},3000);return}
   lArm=false;ls.set('ward_backup',S.ward);S.ward={run:mk('run'),work:mk('work')};save();renderLook();render()};
+const dlg=$('lookDlg'),home=$('look');
+$('cust').onclick=()=>{$('lookSlot').appendChild($('lookBody'));renderLook();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}};
+const closeLook=()=>{home.appendChild($('lookBody'));if(dlg.open)try{dlg.close()}catch(e){dlg.removeAttribute('open')}};
+$('lookDone').onclick=closeLook;dlg.addEventListener('close',()=>{if($('lookSlot').contains($('lookBody')))home.appendChild($('lookBody'))});
+dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeLook()});
 renderLook();
 
 /* ---------- tabs ---------- */
