@@ -185,6 +185,7 @@ header{padding:18px 0 14px}
 .cust:hover{background:#ffffff4d}
 #lookDlg{border:0;border-radius:20px;width:min(520px,calc(100% - 20px));max-height:85vh;padding:16px 18px 20px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
 #lookDlg::backdrop{background:#0008}
+.dlgw{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:14px 2px 2px;border-top:1px solid var(--line);color:var(--ink);font-weight:500;text-decoration:none;min-height:44px}
 .dlgh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.dlgh h3{margin:0;font-size:18px;font-weight:600}
 @media(max-width:600px){#lookDlg{margin:auto auto 0;width:100%;max-width:none;border-radius:20px 20px 0 0}}
 .look{margin:0 0 16px}.look summary{color:var(--mute);font-size:15px;min-height:40px;display:flex;align-items:center}
@@ -308,7 +309,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
   </div>
   <div id="rRes"></div>
 </section>
-<dialog id="lookDlg" aria-label="Customize figure"><div class="dlgh"><h3>Customize figure</h3><button class="btn pri" id="lookDone" type="button">Done</button></div><div id="lookSlot"></div></dialog>
+<dialog id="lookDlg" aria-label="Customize figure"><div class="dlgh"><h3>Customize figure</h3><button class="btn pri" id="lookDone" type="button">Done</button></div><div id="lookSlot"></div><a class="dlgw" id="lookWard" href="#wardrobe">Edit wardrobe <span aria-hidden="true">›</span></a></dialog>
 <script>
 {
 const SLOTS={head:'Head',neck:'Neck',base:'Base top',shirt:'Shirt',mid:'Mid layer',outer:'Outer layer',bottom:'Bottoms',hands:'Hands',feet:'Feet',extra:'Extras'};
@@ -815,7 +816,7 @@ let lArm=false;$('lStart').onclick=()=>{if(!lArm){lArm=true;$('lStart').textCont
 const dlg=$('lookDlg'),home=$('look');
 $('cust').onclick=()=>{$('lookSlot').appendChild($('lookBody'));renderLook();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}};
 const closeLook=()=>{home.appendChild($('lookBody'));if(dlg.open)try{dlg.close()}catch(e){dlg.removeAttribute('open')}};
-$('lookDone').onclick=closeLook;dlg.addEventListener('close',()=>{if($('lookSlot').contains($('lookBody')))home.appendChild($('lookBody'))});
+$('lookDone').onclick=closeLook;$('lookWard').onclick=()=>{closeLook();setTimeout(()=>window.scrollTo(0,0),0)};dlg.addEventListener('close',()=>{if($('lookSlot').contains($('lookBody')))home.appendChild($('lookBody'))});
 dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeLook()});
 renderLook();
 
