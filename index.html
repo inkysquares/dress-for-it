@@ -28,7 +28,6 @@ button{cursor:pointer}
 <style>
 header{padding:18px 0 14px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-#tabs{order:3}@media(min-width:760px){#tabs{order:0;margin-right:auto;margin-left:14px}}
 .brand{font-weight:700;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .brand i{width:14px;height:14px;border-radius:50%;background:var(--t);display:inline-block;transition:background .6s}
 .search{position:relative;flex:1 1 320px;max-width:520px}
@@ -49,7 +48,6 @@ header{padding:18px 0 14px}
 <header class="wrap">
   <div class="top">
     <div class="brand"><i></i>Dress for it</div>
-    <div class="seg" id="tabs" role="tablist" aria-label="View"><button data-v="forecast">Forecast</button><button data-v="wardrobe">Wardrobe</button></div>
     <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <input id="q" type="search" autocomplete="off" placeholder="City, state — e.g. Boulder, CO" aria-label="US city">
@@ -127,7 +125,11 @@ header{padding:18px 0 14px}
 </section>
 
 <style>
-.glance{padding-block:26px 50px}
+.glance{padding-block:26px 20px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-block:18px 40px;border-top:1px solid var(--line);margin-top:10px}
+.foot .note{margin:0;max-width:60ch}
+.flink{color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:12px 0}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none;font-size:15px;padding:10px 0;margin-bottom:6px}
 .glance h2{font-size:20px;margin:0 0 4px;font-weight:600}
 .sub{color:var(--mute);margin:0 0 12px;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
@@ -151,8 +153,8 @@ header{padding:18px 0 14px}
   <div class="card"><div class="fig2"><svg id="chart" aria-label="Hourly temperature and real-feel chart"></svg></div>
     <div class="legend"><span><i></i>Temperature</span><span><i class="d"></i>Real feel</span><span><i class="n"></i>Night</span><span>Tap the chart to pick an hour</span></div></div>
   <div class="plan" id="plan"></div>
-  <p class="note" style="margin-top:14px">Forecast from Open-Meteo. °F, mph. Real feel accounts for wind and humidity; “dress for” is real feel adjusted by your warmth setting.</p>
 </section>
+<footer class="wrap foot"><p class="note">Forecast from Open-Meteo. °F, mph. Real feel accounts for wind and humidity; “dress for” is real feel adjusted by your warmth setting.</p><a class="flink" href="#wardrobe">Edit my wardrobe</a></footer>
 </div>
 <style>
 .ward{padding-block:20px 60px}
@@ -177,6 +179,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 .wtab td{border:0;padding:0}.wtab td.nm{grid-column:2}.wtab td:last-child{grid-row:1;grid-column:3}.wtab td.mt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 60px 60px;gap:6px}.wtab td.mt input[type=number]{width:100%}}
 </style>
 <section class="wrap ward" id="vWard" hidden>
+  <a class="back" href="#">‹ Back to forecast</a>
   <h2 id="wtitle">My running wardrobe</h2>
   <p>An item is worn when the “dress for” temperature is in its range and its condition is met. Blank means no limit; per slot, conditional items win, then the first match. Saved in this browser.</p>
   <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · condition · from–to °F</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
@@ -432,8 +435,9 @@ function renderPlan(){
 $('plan').addEventListener('click',e=>{const b=e.target.closest('.step');if(b){S.sel=+b.dataset.i;render();window.scrollTo({top:$('hero').offsetTop-8,behavior:'smooth'})}});
 
 /* ---------- tabs ---------- */
-function route(){const w=location.hash==='#wardrobe';$('vF').hidden=w;$('vWard').hidden=!w;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='wardrobe')===w));if(!w)drawChart()}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='wardrobe')location.hash='wardrobe';else history.replaceState(null,'',location.pathname+location.search),route();window.scrollTo(0,0)});
+function route(){const w=location.hash==='#wardrobe';$('vF').hidden=w;$('vWard').hidden=!w;if(!w)drawChart()}
+document.querySelector('.back').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route();window.scrollTo(0,0)});
+$('vF').querySelector('.flink').addEventListener('click',()=>setTimeout(()=>window.scrollTo(0,0),0));
 window.addEventListener('hashchange',route);route();
 
 render();
