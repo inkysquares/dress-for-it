@@ -65,7 +65,7 @@ header{padding:18px 0 14px}
     <div class="seg" id="pref" role="group" aria-label="Warmth">
       <button data-v="-2">much colder</button><button data-v="-1">colder</button><button data-v="0">average</button><button data-v="1">warmer</button><button data-v="2">much warmer</button>
     </div>
-    <a class="tlink" href="#trip">Plan a trip</a>
+    <a class="tlink" href="#run">Plan a run</a><a class="tlink" href="#trip">Plan a trip</a>
     <div class="recent" id="recent"></div>
   </div>
 </header>
@@ -239,6 +239,45 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
   </div>
   <div id="tRes"></div>
 </section>
+<style>
+.rplan{padding-block:10px 60px}
+.rplan h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.inl{display:flex;gap:6px}.inl input{flex:1}.inl select{width:auto}
+.rsum{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline;margin-top:18px;background:var(--t);color:var(--on);border:0}
+.rsum .big{font-size:clamp(28px,5vw,42px);font-weight:700;line-height:1.05;letter-spacing:-.02em;flex-basis:100%}
+.rsum span{font-size:15px;opacity:.92}.rsum b{font-weight:600}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.rgrid h3,.rfull h3{margin:0 0 10px;font-size:16px;font-weight:600}
+.ofit{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:start}
+.ofit ul,.rfull ul{margin:0;padding-left:18px;line-height:1.45}
+.rnote{margin-top:10px;font-size:14px;background:light-dark(#f3f4f6,#20242b);border-radius:10px;padding:8px 12px}
+.hrs{width:100%;border-collapse:collapse;font-size:14px}.hrs th{font-size:12px;color:var(--mute);font-weight:500;text-align:right;padding:6px}.hrs th:first-child,.hrs td:first-child{text-align:left}
+.hrs td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.fuel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.fuel div{background:light-dark(#f3f4f6,#20242b);border-radius:12px;padding:10px 12px}.fuel b{display:block;font-size:22px;font-weight:700;line-height:1.1}.fuel small{color:var(--mute);font-size:13px}
+.rfull{margin-top:14px}.rfull h4{margin:14px 0 4px;font-size:14px;font-weight:600}
+</style>
+<section class="wrap rplan" id="vRun" hidden>
+  <a class="back" href="#">‹ Back to forecast</a>
+  <h2>Plan a run</h2>
+  <p class="sub">Everyday runs, races, marathons and ultras. What to wear from start to finish, plus fueling and hydration. Dates up to 16 days out.</p>
+  <div class="card tform">
+    <label class="fld wide">Where<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="rq" type="search" autocomplete="off" placeholder="City, state"><div class="sugg" id="rsugg" role="listbox"></div></div></label>
+    <label class="fld">Date<input type="date" id="rDate"></label>
+    <label class="fld">Start<span class="inl"><select id="rH" aria-label="Start hour"></select><select id="rM" aria-label="Start minute"><option>00</option><option>15</option><option>30</option><option>45</option></select></span></label>
+    <div class="fld wide">Distance<div class="chips" id="rPre"></div></div>
+    <label class="fld">Distance<span class="inl"><input type="number" id="rDist" min="0.5" step="0.1" inputmode="decimal"><select id="rUnit"><option value="mi">mi</option><option value="km">km</option></select></span></label>
+    <label class="fld">Pace (min per <span id="rPU">mi</span>)<input id="rPace" placeholder="8:30" inputmode="numeric"></label>
+    <div class="fld wide">Effort<div class="chips" id="rEff"><button data-v="easy">Easy</button><button data-v="long">Long run</button><button data-v="workout">Workout</button><button data-v="race">Race</button></div></div>
+    <label class="fld">Highest point above start (ft, optional)<input type="number" id="rClimb" min="0" step="100" inputmode="numeric" placeholder="0"></label>
+    <label class="fld">Body weight (lb, optional)<input type="number" id="rWt" min="70" max="400" inputmode="numeric" placeholder="for fueling amounts"></label>
+    <button class="btn pri" id="rGo" type="button">Plan my run</button>
+  </div>
+  <div id="rRes"></div>
+</section>
 <script>
 {
 const SLOTS={head:'Head',neck:'Neck',base:'Base top',shirt:'Shirt',mid:'Mid layer',outer:'Outer layer',bottom:'Bottoms',hands:'Hands',feet:'Feet',extra:'Extras'};
@@ -313,7 +352,7 @@ const WET=c=>(c>=51&&c<=67)||(c>=71&&c<=86)||c>=95, SNOW=c=>(c>=71&&c<=77)||c===
 function wdesc(c){return c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorms'}
 function conds(w,eff){const c={'':true};c.sun=w.day&&w.code<=2;c.uv=w.uv>=3;c.snow=SNOW(w.code)||(w.pop>=50&&w.temp<=33);c.wet=c.snow||WET(w.code)||w.pop>=50;c.wind=w.wind>=15||w.gust>=25;c.dark=!w.day;c.hot=eff>=75;c.muggy=(w.dew??0)>=65;return c}
 const chill=w=>w.temp<=50&&w.wind>3?Math.round(35.74+.6215*w.temp-35.75*w.wind**.16+.4275*w.temp*w.wind**.16):null;
-const effT=(w,m=S.mode)=>Math.round(w.feel+(S.pref[m]||0)*5);
+const effT=(w,m=S.mode,x=0)=>Math.round(w.feel+(S.pref[m]||0)*5+x);
 
 /* ---------- heat & air ---------- */
 const HEAT=[[110,'about 0–0.5%'],[120,'about 1–2%'],[130,'about 2–3%'],[140,'about 3–4.5%'],[150,'about 4.5–6%'],[160,'about 6–8%'],[170,'about 8–10%'],[180,'about 10–12%']];
@@ -328,8 +367,8 @@ function badges(x){let b='';if(x.aqi!=null&&x.aqi>100)b+=`<span class="bd" style
   const sum=Math.round(x.temp+x.dew);if(S.mode==='run'&&sum>=130)b+=`<span class="bd" style="background:#d2562c">heat ${sum}</span>`;else if(x.dew>=65)b+=`<span class="bd" style="background:#3a8fb7">muggy</span>`;return b?'<div>'+b+'</div>':''}
 
 /* ---------- outfit rules ---------- */
-function outfit(w,m=S.mode){
-  const eff=effT(w,m),c=conds(w,eff),inR=it=>(it.min==null||eff>=it.min)&&(it.max==null||eff<it.max)&&c[it.when||''];
+function outfit(w,m=S.mode,x=0){
+  const eff=effT(w,m,x),c=conds(w,eff),inR=it=>(it.min==null||eff>=it.min)&&(it.max==null||eff<it.max)&&c[it.when||''];
   const list=S.ward[m],pick={},extras=[];
   for(const it of list)if(it.slot==='extra'&&inR(it))extras.push(it);
   for(const s of Object.keys(SLOTS)){if(s==='extra')continue;const cand=list.filter(it=>it.slot===s&&inR(it));cand.sort((a,b)=>(b.when?1:0)-(a.when?1:0));if(cand[0])pick[s]=cand[0]}
@@ -585,10 +624,112 @@ $('tRes').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){TR.chec
 $('tRes').addEventListener('click',async e=>{if(e.target.id!=='tCopy')return;const L=TR.last,t='Packing for '+L.place+'\n'+[['Running','run'],['Outdoors','work'],['For both','both']].filter(([,k])=>L.lines[k].length).map(([n,k])=>'\n'+n+'\n'+L.lines[k].map(x=>'- '+x.q+' × '+x.name).join('\n')).join('\n');
   try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy list',2000)});
 
+/* ---------- run planner ---------- */
+const PRE=[['5K',3.107],['10K',6.214],['Half',13.109],['Marathon',26.219],['50K',31.069],['50 mi',50],['100K',62.137],['100 mi',100]];
+const EFF={easy:0,long:2,workout:5,race:8};
+const RP=Object.assign({place:null,date:'',h:7,m:'00',dist:6,unit:'mi',pace:'8:30',eff:'easy',climb:'',wt:''},ls.get('runplan',{}));
+let runInit=false;
+const pad2=n=>String(n).padStart(2,'0');
+const clock=min=>{min=Math.round(min);const d=Math.floor(min/1440),m=((min%1440)+1440)%1440,h=Math.floor(m/60),mm=m%60;return(h%12||12)+':'+pad2(mm)+(h<12?' am':' pm')+(d>0?' (+'+d+'d)':'')};
+const hmm=min=>{min=Math.round(min);const h=Math.floor(min/60);return h?h+':'+pad2(min%60):min+' min'};
+function initRun(){
+  const today=ymd(new Date()),max=addD(today,15);$('rDate').min=today;$('rDate').max=max;
+  if(!RP.date||RP.date<today||RP.date>max)RP.date=today;
+  if(!RP.place&&S.place)RP.place=S.place;
+  $('rDate').value=RP.date;$('rH').innerHTML=hOpt(0,23,RP.h);$('rM').value=RP.m;$('rDist').value=RP.dist;$('rUnit').value=RP.unit;$('rPU').textContent=RP.unit;$('rPace').value=RP.pace;$('rClimb').value=RP.climb;$('rWt').value=RP.wt;
+  if(RP.place&&!$('rq').value)$('rq').value=placeName(RP.place);
+  $('rPre').innerHTML=PRE.map(([n,mi])=>`<button type="button" data-mi="${mi}">${n}</button>`).join('');
+  document.querySelectorAll('#rEff button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===RP.eff));
+  if(!runInit){runInit=true;attachSearch($('rq'),$('rsugg'),p=>{if(!p)return;RP.place=p;$('rq').value=placeName(p);$('rq').blur()});
+    $('rPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const mi=+b.dataset.mi;$('rDist').value=+(($('rUnit').value==='km'?mi*1.609344:mi).toFixed(2));if(mi>=13&&RP.eff==='easy'){RP.eff=mi>=26?'race':'long';document.querySelectorAll('#rEff button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===RP.eff))}});
+    $('rUnit').addEventListener('change',()=>{$('rPU').textContent=$('rUnit').value});
+    $('rEff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RP.eff=b.dataset.v;document.querySelectorAll('#rEff button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    $('rGo').onclick=buildRun}
+}
+function paceMin(t){const m=String(t).trim().match(/^(\d{1,2})(?::(\d{1,2}))?$/);return m?+m[1]+(+(m[2]||0))/60:NaN}
+async function buildRun(){
+  Object.assign(RP,{date:$('rDate').value,h:+$('rH').value,m:$('rM').value,dist:+$('rDist').value,unit:$('rUnit').value,pace:$('rPace').value.trim(),climb:$('rClimb').value,wt:$('rWt').value});
+  const out=$('rRes'),today=ymd(new Date()),max=addD(today,15),pm=paceMin(RP.pace);
+  if(!RP.place){out.innerHTML='<p class="tmsg">Pick where you’re running from the suggestions.</p>';return}
+  if(!RP.date||RP.date<today||RP.date>max){out.innerHTML='<p class="tmsg">Pick a date between today and 16 days out.</p>';return}
+  if(!(RP.dist>0)){out.innerHTML='<p class="tmsg">Enter a distance.</p>';return}
+  if(!(pm>2&&pm<40)){out.innerHTML='<p class="tmsg">Enter your pace as minutes:seconds, like 8:30.</p>';return}
+  ls.set('runplan',RP);out.innerHTML='<p class="tmsg">Checking the forecast…</p>';
+  const dur=RP.dist*pm,st=RP.h*60+ +RP.m,en=st+dur,endDay=addD(RP.date,Math.floor(en/1440));
+  try{
+    const q='latitude='+RP.place.lat+'&longitude='+RP.place.lon+'&timezone=auto&start_date='+RP.date+'&end_date='+(endDay>max?max:endDay);
+    const[j,aq]=await Promise.all([fetch('https://api.open-meteo.com/v1/forecast?'+q+'&hourly='+HV+'&temperature_unit=fahrenheit&wind_speed_unit=mph').then(r=>r.json()),fetch('https://air-quality-api.open-meteo.com/v1/air-quality?'+q+'&hourly=us_aqi').then(r=>r.json()).catch(()=>null)]);
+    const aqm={};if(aq&&aq.hourly)aq.hourly.time.forEach((t,k)=>{if(aq.hourly.us_aqi[k]!=null)aqm[t]=Math.round(aq.hourly.us_aqi[k])});
+    const all=rows(j.hourly,0,j.hourly.time.length,aqm),ws=[];
+    for(let k=Math.floor(st/60);k<=Math.floor((en-1)/60);k++){const t=addD(RP.date,Math.floor(k/24))+'T'+pad2(k%24)+':00',w=all.find(x=>x.t===t);if(w)ws.push(w)}
+    if(!ws.length){out.innerHTML='<p class="tmsg">No forecast for that time yet.</p>';return}
+    renderRun(ws,dur,st,en,endDay>max);
+  }catch(e){out.innerHTML='<p class="tmsg">Couldn’t load the forecast. Check your connection and try again.</p>'}
+}
+function renderRun(ws,dur,st,en,cut){
+  const x=EFF[RP.eff],climb=+RP.climb||0,drop=climb/1000*3.5,wt=(+RP.wt||0)/2.2046;
+  const items=o=>[...Object.keys(SLOTS).filter(k=>k!=='extra'&&o.pick[k]).map(k=>o.pick[k]),...o.extras];
+  const effs=ws.map(w=>effT(w,'run',x)),iw=effs.indexOf(Math.max(...effs));
+  const o0=outfit(ws[0],'run',x),oW=outfit(ws[iw],'run',x),oE=outfit(ws[ws.length-1],'run',x);
+  const cold=ws[effs.indexOf(Math.min(...effs))],oTop=drop>=2?outfit({...cold,temp:cold.temp-drop,feel:cold.feel-drop},'run',x):null;
+  const id=o=>new Set(items(o).map(i=>i.id)),i0=id(o0),iW=id(oW);
+  const shed=items(o0).filter(i=>!iW.has(i.id)&&i.slot!=='extra'),addTop=oTop?items(oTop).filter(i=>!i0.has(i.id)&&i.slot!=='extra'):[];
+  // heat
+  const pct=w=>{const s=w.temp+w.dew;return s<=100?0:s<=110?.25:s<=120?1.5:s<=130?2.5:s<=140?3.75:s<=150?5.25:s<=160?7:s<=170?9:s<=180?11:13};
+  const hp=ws.reduce((a,w)=>a+pct(w),0)/ws.length,adj=dur*(1+hp/100),maxSum=Math.max(...ws.map(w=>Math.round(w.temp+w.dew)));
+  const maxEff=Math.max(...effs),muggy=ws.some(w=>w.dew>=65),hot=maxEff>=70||maxSum>=140,dark=ws.some(w=>!w.day),wet=ws.some(w=>w.pop>=50),aqiMax=Math.max(...ws.map(w=>w.aqi??0));
+  const H=dur/60,race=RP.eff==='race',ultra=H>=4||RP.dist*(RP.unit==='km'?.6214:1)>26.3;
+  // fueling
+  const carb=H<1?0:H<1.5?30:H<2.5?(race?60:45):ultra?70:(race?80:60),fuelH=Math.max(0,H-.75),carbTot=Math.round(carb*fuelH),gels=Math.ceil(carbTot/25);
+  const ml=H<.75?0:maxEff>=80||maxSum>=150?900:maxEff>=70||maxSum>=135?750:maxEff>=55?600:450,fl=Math.round(ml*H),oz=v=>Math.round(v/29.57);
+  const na=H<1.5?0:(hot||muggy)?'500–1,000':'300–600',kg=(a,b)=>wt?` (${Math.round(a*wt)}–${Math.round(b*wt)} g for you)`:'';
+  const col=tcol(Math.round(effs.reduce((a,b)=>a+b)/effs.length));document.documentElement.style.setProperty('--t',rgb(col));document.documentElement.style.setProperty('--on',lum(col)>.42?'#16181c':'#fff');
+  const card=(t,o,note)=>`<div class="card"><h3>${t}</h3><div class="ofit"><div class="tfig" style="background:${rgb(tcol(o.eff))}"><svg viewBox="0 0 200 330" aria-hidden="true">${figure(o)}</svg></div><ul>${items(o).map(i=>`<li>${esc(i.name)}</li>`).join('')}</ul></div>${note||''}</div>`;
+  let h=`<div class="card rsum"><div class="big">${(+RP.dist).toFixed(RP.dist%1?1:0)} ${RP.unit} · ${hmm(dur)}</div><span>${shortD(RP.date)}, <b>${clock(st)} → ${clock(en)}</b></span><span>${esc(placeName(RP.place))}</span><span>Temp <b>${Math.round(Math.min(...ws.map(w=>w.temp)))}–${Math.round(Math.max(...ws.map(w=>w.temp)))}°</b></span><span>Dress for <b>${Math.min(...effs)}–${maxEff}°</b></span>${hp>=1?`<span>Heat-adjusted finish <b>${hmm(adj)}</b> (about ${hp.toFixed(1)}% slower)</span>`:''}</div>`;
+  if(cut)h+='<p class="tmsg">Part of this run is past the 16-day forecast, so the last hours aren’t included.</p>';
+  h+='<div class="rgrid">';
+  h+=card('At the start · dress for '+o0.eff+'°',o0,shed.length?`<div class="rnote"><b>Peel-off layer:</b> ${shed.map(i=>esc(i.name)).join(', ')}. You won’t need it by ${clock(st+Math.max(0,(iw)*60-(st%60)))}${race?'. For a race, use a throwaway top or a trash bag in the corral instead.':', so wear something you can tie on or stash.'}</div>`:'');
+  if(ws.length>1&&[...iW].join()!==[...i0].join())h+=card((iw===ws.length-1?'At the finish':'Warmest point, '+fmtH(ws[iw].t))+' · dress for '+oW.eff+'°',oW);
+  else if(ws.length>1&&[...id(oE)].join()!==[...i0].join())h+=card('At the finish · dress for '+oE.eff+'°',oE);
+  h+='</div>';
+  if(oTop&&addTop.length)h+=`<div class="rnote" style="margin-top:12px"><b>Up high:</b> about ${Math.round(drop)}° colder ${climb.toLocaleString()} ft above the start. Carry ${addTop.map(i=>esc(i.name)).join(', ')}.</div>`;
+  // conditions table
+  h+=`<div class="card rfull"><h3>Conditions during your run</h3><div class="scroll"><table class="hrs"><thead><tr><th>Hour</th><th>Temp</th><th>Real feel</th><th>Dew pt</th><th>Rain</th><th>Wind</th>${aqiMax?'<th>AQI</th>':''}</tr></thead><tbody>${ws.map(w=>`<tr><td>${fmtH(w.t)}${w.day?'':' · dark'}</td><td>${Math.round(w.temp)}°</td><td>${Math.round(w.feel)}°</td><td>${Math.round(w.dew)}°</td><td>${w.pop}%</td><td>${Math.round(w.wind)} mph</td>${aqiMax?`<td>${w.aqi??'–'}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
+  // fueling card
+  h+=`<div class="card rfull"><h3>Fueling &amp; hydration</h3><div class="fuel">
+    <div><b>${carb?carb+' g':'None'}</b><small>${carb?'carbs per hour, from about 45 min in':'carbs needed under an hour'}</small></div>
+    ${carb?`<div><b>${gels}</b><small>gels at ~25 g each (${carbTot} g total)${ultra?', or mix in real food':''}</small></div>`:''}
+    <div><b>${ml?oz(ml)+' oz':'Optional'}</b><small>${ml?'fluid per hour ('+ml+' ml) · about '+oz(fl)+' oz total':'water under 45 min unless it’s hot'}</small></div>
+    ${na?`<div><b>${na} mg</b><small>sodium per hour${hot||muggy?', higher end in this heat':''}</small></div>`:''}</div>
+    <h4>Before</h4><ul>
+    <li>Eat a carb-focused meal 2–4 hours before: about 1–4 g of carbs per kg of body weight${kg(1,4)}, more for longer or harder runs.</li>
+    ${(race&&H>=1.5)||ultra?`<li>For the 1½–2 days before, carb-load at about 8–12 g per kg per day${kg(8,12)}.</li>`:''}
+    ${race&&H>=1?`<li>If you use caffeine and have tried it in training, about 3 mg per kg${wt?' ('+Math.round(3*wt)+' mg)':''} roughly an hour before.</li>`:''}
+    <li>Drink about 16–20 oz of fluid 2–4 hours before, then sip to thirst.</li></ul>
+    <h4>During</h4><ul>
+    ${carb?`<li>Take ${carb>=60?'a gel every 20–25 min':'a gel every 30–45 min'} starting around 45 minutes in, with water.${carb>=75?' Rates above 60 g/hr work best with gels made of mixed glucose and fructose, and with gut training in practice.':''}</li>`:'<li>No fuel needed for a run this short.</li>'}
+    ${ml?`<li>Drink to thirst, aiming near ${oz(ml)} oz per hour. Don’t gain weight during the run; overdrinking is risky too.</li>`:''}
+    ${na?'<li>Get sodium from electrolyte drink, tabs or salty food, especially if you finish runs salty or crampy.</li>':''}
+    ${ultra?'<li>For ultras, mix gels with real food (about 200–300 kcal per hour total), and plan what you’ll take at each aid station or drop bag.</li>':''}</ul>
+    <h4>After</h4><ul><li>Within about an hour, eat carbs plus 20–40 g of protein.</li><li>Weigh yourself before and after. Drink about 20–24 oz for each pound lost, which also tells you your sweat rate for next time.</li></ul>
+    <p class="note" style="margin-top:10px">General sports-nutrition ranges, not medical advice. Try race-day fueling in training first.</p></div>`;
+  // bring list
+  const bring=[...new Set([...items(o0),...items(oW),...(oTop?items(oTop):[])].map(i=>i.name))];
+  if(gels)bring.push(gels+' gels'+(ultra?' or equivalent food':''));
+  if(fl>=500)bring.push(H>=2.5||ultra?'Hydration vest or bottles ('+oz(fl)+' oz over the run, refill as needed)':'Handheld or soft flask');
+  if(na)bring.push('Electrolyte tabs or drink mix');
+  if(dark)bring.push('Headlamp and something reflective');
+  if(H>=1.5||muggy)bring.push('Anti-chafe balm');
+  if(wet&&!bring.some(b=>/rain|shell/i.test(b)))bring.push('Rain shell');
+  if(ultra)bring.push('Drop bag: dry socks, extra layer, more fuel');
+  h+=`<div class="card rfull"><h3>Bring</h3><ul>${[...new Set(bring)].map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${aqiMax>100?`<div class="rnote"><b>Air quality:</b> AQI up to ${aqiMax} (${aqiCat(aqiMax)[0].toLowerCase()}). Consider an easier effort.</div>`:''}${maxSum>100?`<div class="rnote"><b>Heat:</b> temp + dew point reaches ${maxSum}. ${maxSum>180?'Hard running isn’t recommended; go easy, go early, or move it.':'Slow down early, and pour water on yourself at aid stations.'}</div>`:''}</div>`;
+  $('rRes').innerHTML=h;
+}
+
 /* ---------- tabs ---------- */
-function route(){const w=location.hash==='#wardrobe',t=location.hash==='#trip';$('vF').hidden=w||t;$('vWard').hidden=!w;$('vTrip').hidden=!t;if(!w&&!t)drawChart();if(t){initTrip();renderTrip()}}
+function route(){const w=location.hash==='#wardrobe',t=location.hash==='#trip',r=location.hash==='#run';$('vF').hidden=w||t||r;$('vWard').hidden=!w;$('vTrip').hidden=!t;$('vRun').hidden=!r;if(!w&&!t&&!r){drawChart();if(S.wx)render()}if(t){initTrip();renderTrip()}if(r)initRun()}
 document.querySelectorAll('.back').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route();window.scrollTo(0,0)}));
-document.querySelector('.tlink').addEventListener('click',()=>setTimeout(()=>window.scrollTo(0,0),0));
+document.querySelectorAll('.tlink').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>window.scrollTo(0,0),0)));
 $('vF').querySelector('.flink').addEventListener('click',()=>setTimeout(()=>window.scrollTo(0,0),0));
 window.addEventListener('hashchange',route);route();
 
