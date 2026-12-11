@@ -193,7 +193,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
   <h2 id="wtitle">My running wardrobe</h2>
   <p>Worn when “dress for” is in range and the condition matches. Blank = no limit.</p>
   <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · condition · from–to °F</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
-  <div class="wbtns"><button class="btn pri" id="add">Add item</button><button class="btn" id="reset">Reset this list to defaults</button></div>
+  <div class="wbtns"><button class="btn pri" id="add">Add item</button><button class="btn" id="fsave">Save to file</button><label class="btn" style="cursor:pointer">Load from file<input type="file" id="fload" accept=".json,application/json" hidden></label><button class="btn" id="reset">Reset this list to defaults</button></div>
   <details><summary>Back up or move your wardrobe to another device</summary>
     <textarea id="json" spellcheck="false"></textarea>
     <div class="wbtns"><button class="btn" id="copy">Copy</button><button class="btn" id="load">Load from box</button><span id="jmsg" class="note"></span></div>
@@ -289,25 +289,25 @@ const CONDS={'':'Any weather',sun:'Sunny daytime',uv:'UV 3+',wet:'Rain or snow',
 const N=null;
 const DEF={
 run:[
- ['head','Cap','#2b2f36',55,N,'sun'],['head','Cap','#2b2f36',33,N,'wet'],['head','Headband / ear warmer','#3a3f4a',28,40,''],['head','Beanie','#3a3f4a',N,28,''],
+ ['head','Running cap','#2b2f36',55,N,'sun'],['head','Running cap','#2b2f36',33,N,'wet'],['head','Ear-warmer headband','#3a3f4a',28,40,''],['head','Beanie','#3a3f4a',N,28,''],
  ['neck','Neck gaiter','#5b6270',N,22,''],
  ['base','Singlet','#f0f3f7',68,N,''],['base','Short-sleeve tech tee','#4f86c6',52,68,''],['base','Long-sleeve tech shirt','#4f86c6',38,52,''],['base','Thermal long-sleeve','#7a5fb0',N,38,''],
- ['outer','Rain shell','#f2c230',33,62,'wet'],['outer','Light wind jacket','#e2564c',38,50,'wind'],['outer','Light wind jacket','#e2564c',25,38,''],['outer','Insulated softshell jacket','#c0392b',N,25,''],
- ['bottom','Split shorts','#22262d',55,N,''],['bottom','5–7" shorts','#2b3a55',45,55,''],['bottom','Half tights','#22262d',35,45,''],['bottom','Full-length tights','#22262d',20,35,''],['bottom','Fleece-lined tights','#1a1d22',N,20,''],
- ['hands','Running gloves','#3a3f4a',N,42,''],
- ['feet','Running socks','#e9ecef',N,N,''],
- ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Anti-chafe balm','#b8c2cc',N,N,'muggy']],
+ ['outer','Rain shell','#f2c230',33,62,'wet'],['outer','Wind vest','#e2564c',38,55,'wind'],['outer','Light running jacket','#e2564c',22,38,''],['outer','Insulated running jacket','#c0392b',N,22,''],
+ ['bottom','Split shorts','#22262d',50,N,''],['bottom','Running shorts','#22262d',40,50,''],['bottom','Running tights','#22262d',20,40,''],['bottom','Thermal tights','#1a1d22',N,20,''],
+ ['hands','Light gloves','#3a3f4a',26,42,''],['hands','Mittens','#3a3f4a',N,26,''],
+ ['feet','Thin running socks','#e9ecef',40,N,''],['feet','Wool running socks','#9aa3ae',N,40,''],
+ ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Reflective vest + light','#c8f031',N,N,'dark'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Anti-chafe balm','#b8c2cc',N,N,'muggy'],['extra','Trail spikes for traction','#777',N,N,'snow']],
 work:[
  ['head','Ball cap','#2b2f36',55,N,'sun'],['head','Beanie','#5b4636',N,40,''],
  ['neck','Neck gaiter','#5b6270',N,25,''],
- ['base','T-shirt','#8a9bb0',45,N,''],['base','Thermal base layer top','#7a5fb0',N,45,''],
- ['shirt','Long-sleeve shirt / flannel','#b5473a',N,68,''],
- ['mid','Hoodie or fleece','#6b7a8f',N,58,''],
- ['outer','North Face snow jacket','#1f2d44',N,40,'snow'],['outer','Rain jacket','#f2c230',33,72,'wet'],['outer',"Arc'teryx Atom",'#3d6b5a',30,45,''],['outer','Insulated puffer jacket','#2c2f36',15,30,''],['outer','North Face snow jacket','#1f2d44',N,15,''],
- ['bottom','Shorts','#6d6250',75,N,''],['bottom','Work pants / jeans','#3f5170',35,75,''],['bottom','Lined pants / base-layer leggings','#4f473a',N,35,''],
- ['hands','Work gloves','#c9a86a',35,N,''],['hands','Insulated gloves','#3a3f4a',N,35,''],
- ['feet','Insulated boots','#4a3a2c',N,40,'snow'],['feet','Gore-Tex shoes','#556070',33,N,'wet'],['feet','Insulated boots','#4a3a2c',N,30,''],['feet','Non-insulated boots','#7a5a3c',30,60,''],['feet','Sneakers','#d9dde3',60,N,''],
- ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Extra water','#3aa0d8',N,N,'hot']]};
+ ['base','T-shirt','#8a9bb0',45,N,''],['base','Thermal base layer','#7a5fb0',N,45,''],
+ ['shirt','Long-sleeve shirt','#b5473a',N,68,''],
+ ['mid','Hoodie or fleece','#6b7a8f',N,56,''],
+ ['outer','Rain jacket','#f2c230',33,72,'wet'],['outer','Light jacket','#4a6b8a',46,62,'wind'],['outer','Mid-weight jacket','#a8743a',35,46,''],['outer','Insulated jacket','#3e4a3d',N,35,''],
+ ['bottom','Shorts','#6d6250',78,N,''],['bottom','Pants','#6d6250',36,78,''],['bottom','Lined pants','#4f473a',N,36,''],
+ ['hands','Gloves','#c9a86a',36,N,''],['hands','Insulated gloves','#3a3f4a',N,36,''],
+ ['feet','Waterproof boots','#5b4636',N,N,'wet'],['feet','Boots + wool socks','#7a5a3c',N,45,''],['feet','Shoes or boots','#7a5a3c',45,N,''],
+ ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Headlamp or hi-vis','#c8f031',N,N,'dark'],['extra','Extra water','#3aa0d8',N,N,'hot'],['extra','Hand warmers','#e2564c',N,25,'']]};
 const mk=m=>DEF[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]}));
 const ls={get(k,d){try{const v=localStorage.getItem('dfi_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dfi_'+k,JSON.stringify(v))}catch(e){}}};
 function migrate(){if(ls.get('wv',1)<3){for(const m of['run','work'])if(!S.ward[m].some(x=>/sunglass/i.test(x.name)))S.ward[m].push({id:m+'sg_'+Date.now(),slot:'extra',name:'Sunglasses',color:'#111111',min:null,max:null,when:'sun'});ls.set('wv',3);ls.set('ward',S.ward)}}
@@ -495,6 +495,8 @@ $('wbody').addEventListener('click',e=>{if(!e.target.closest('.x'))return;const 
 $('add').onclick=()=>{S.ward[S.mode].push({id:'u'+Date.now(),slot:'extra',name:'New item',color:'#888888',min:null,max:null,when:''});save();render();const ins=$('wbody').querySelectorAll('input[data-f=name]');ins[ins.length-1].select()};
 let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to reset';setTimeout(()=>{armed=false;$('reset').textContent='Reset this list to defaults'},3000);return}armed=false;S.ward[S.mode]=mk(S.mode);save();render()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('jmsg').textContent='Copied.'}catch(e){$('json').select();$('jmsg').textContent='Select-all is on, copy it manually.'}};
+$('fsave').onclick=()=>{const b=new Blob([JSON.stringify(S.ward,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-wardrobe.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('fload').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('json').value=await f.text();e.target.value='';$('load').click();$('wbody').scrollIntoView({behavior:'smooth'})};
 $('load').onclick=()=>{try{const j=JSON.parse($('json').value);if(!Array.isArray(j.run)||!Array.isArray(j.work))throw 0;
   const clean=a=>a.map((x,i)=>({id:String(x.id||'i'+i+Date.now()),slot:SLOTS[x.slot]?x.slot:'extra',name:String(x.name||'Item'),color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#888888',min:x.min==null||x.min===''?null:+x.min,max:x.max==null||x.max===''?null:+x.max,when:CONDS[x.when]!==undefined?x.when:''}));
   S.ward={run:clean(j.run),work:clean(j.work)};save();render();$('jmsg').textContent='Loaded.'}catch(e){$('jmsg').textContent='That doesn’t look like a wardrobe backup.'}};
