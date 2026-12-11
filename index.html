@@ -253,7 +253,7 @@ run:[
  ['bottom','Split shorts','#22262d',55,N,''],['bottom','5–7" shorts','#2b3a55',45,55,''],['bottom','Half tights','#22262d',35,45,''],['bottom','Full-length tights','#22262d',20,35,''],['bottom','Fleece-lined tights','#1a1d22',N,20,''],
  ['hands','Running gloves','#3a3f4a',N,42,''],
  ['feet','Running socks','#e9ecef',N,N,''],
- ['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Anti-chafe balm','#b8c2cc',N,N,'muggy']],
+ ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Anti-chafe balm','#b8c2cc',N,N,'muggy']],
 work:[
  ['head','Ball cap','#2b2f36',55,N,'sun'],['head','Beanie','#5b4636',N,40,''],
  ['neck','Neck gaiter','#5b6270',N,25,''],
@@ -264,10 +264,12 @@ work:[
  ['bottom','Shorts','#6d6250',75,N,''],['bottom','Work pants / jeans','#3f5170',35,75,''],['bottom','Lined pants / base-layer leggings','#4f473a',N,35,''],
  ['hands','Work gloves','#c9a86a',35,N,''],['hands','Insulated gloves','#3a3f4a',N,35,''],
  ['feet','Insulated boots','#4a3a2c',N,40,'snow'],['feet','Gore-Tex shoes','#556070',33,N,'wet'],['feet','Insulated boots','#4a3a2c',N,30,''],['feet','Non-insulated boots','#7a5a3c',30,60,''],['feet','Sneakers','#d9dde3',60,N,''],
- ['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Extra water','#3aa0d8',N,N,'hot']]};
+ ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Extra water','#3aa0d8',N,N,'hot']]};
 const mk=m=>DEF[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]}));
 const ls={get(k,d){try{const v=localStorage.getItem('dfi_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dfi_'+k,JSON.stringify(v))}catch(e){}}};
+function migrate(){if(ls.get('wv',1)<3){for(const m of['run','work'])if(!S.ward[m].some(x=>/sunglass/i.test(x.name)))S.ward[m].push({id:m+'sg_'+Date.now(),slot:'extra',name:'Sunglasses',color:'#111111',min:null,max:null,when:'sun'});ls.set('wv',3);ls.set('ward',S.ward)}}
 const S={mode:ls.get('mode','run'),pref:ls.get('pref',{run:1,work:0}),ward:(()=>{const WV=2,old=ls.get('ward',null);if(old&&ls.get('wv',1)>=WV)return old;if(old)ls.set('ward_backup',old);ls.set('wv',WV);const w={run:mk('run'),work:mk('work')};ls.set('ward',w);return w})(),recent:ls.get('recent',[]),place:ls.get('place',null),wx:null,idx:0,sel:0};
+migrate();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{ls.set('ward',S.ward);ls.set('mode',S.mode);ls.set('pref',S.pref)};
