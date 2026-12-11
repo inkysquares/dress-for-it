@@ -181,6 +181,9 @@ header{padding:18px 0 14px}
 .radd{justify-self:start;border:0;background:none;color:var(--ink);font-weight:500;font-size:14px;padding:6px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
 .rng{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:14px}.nost{color:var(--mute);font-size:13px;padding:0 6px}
 .wprev{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:10px}.wprev p{margin:0;color:var(--mute);font-size:14px}
+.look{margin:0 0 16px}.look summary{color:var(--mute);font-size:15px;min-height:40px;display:flex;align-items:center}
+.lrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 0}.lb{width:84px;font-size:14px;color:var(--mute)}
+.sws{display:flex;gap:8px;flex-wrap:wrap}.sws button{width:36px;height:36px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}.sws button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .wtab tr.new td{background:light-dark(#fff8e1,#2a2618)}
 .wtab input[type=color]{width:40px;padding:2px;cursor:pointer}
 .wtab .x{border:0;background:none;width:40px;height:40px;border-radius:9px;color:var(--mute);font-size:18px}
@@ -199,6 +202,13 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
   <div class="seg" id="wmode" role="group" aria-label="Wardrobe" style="margin-bottom:12px"><button data-v="run">Running</button><button data-v="work">Outdoors</button></div>
   <h2 id="wtitle">My running wardrobe</h2>
   <div class="card wprev" id="wprev" hidden><div class="tfig"><svg id="wpfig" viewBox="0 0 200 330" aria-label="Preview"></svg></div><p id="wptx"></p></div>
+  <details class="look" id="look"><summary>Customize figure</summary>
+    <div class="lrow"><span class="lb">Body</span><div class="seg" id="lBody"><button data-v="m">Male</button><button data-v="f">Female</button></div></div>
+    <div class="lrow"><span class="lb">Skin</span><div class="sws" id="lSkin"></div></div>
+    <div class="lrow"><span class="lb">Hair</span><div class="seg" id="lHair"><button data-v="none">None</button><button data-v="short">Short</button><button data-v="long">Long</button><button data-v="pony">Ponytail</button></div></div>
+    <div class="lrow"><span class="lb">Hair color</span><div class="sws" id="lHc"></div></div>
+    <div class="lrow"><span class="lb">Starter</span><div><button class="btn" id="lStart" type="button"></button><div class="note" style="margin-top:4px">Replaces both lists with the starter wardrobe for this body type.</div></div></div>
+  </details>
   <p>An item is worn when any of its conditions match. Blank range = no limit.</p>
   <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · style · when to wear</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
   <div class="wbtns"><button class="btn pri" id="add">Add item</button><button class="btn" id="fsave">Save to file</button><label class="btn" style="cursor:pointer">Load from file<input type="file" id="fload" accept=".json,application/json" hidden></label><button class="btn" id="reset">Reset this list to defaults</button></div>
@@ -316,6 +326,29 @@ work:[
  ['hands','Gloves','#c9a86a',36,N,''],['hands','Insulated gloves','#3a3f4a',N,36,''],
  ['feet','Waterproof boots','#5b4636',N,N,'wet'],['feet','Boots + wool socks','#7a5a3c',N,45,''],['feet','Shoes or boots','#7a5a3c',45,N,''],
  ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Headlamp or hi-vis','#c8f031',N,N,'dark'],['extra','Extra water','#3aa0d8',N,N,'hot'],['extra','Hand warmers','#e2564c',N,25,'']]};
+const DEF_F={
+run:[
+ ['head','Running cap','#2b2f36',55,N,'sun'],['head','Running cap','#2b2f36',33,N,'wet'],['head','Ear-warmer headband','#6a4c93',28,40,''],['head','Beanie','#6a4c93',N,28,''],
+ ['neck','Neck gaiter','#5b6270',N,22,''],
+ ['base','Sports bra / crop top','#2a9d8f',75,N,''],['base','Running tank','#f0f3f7',64,75,''],['base','Short-sleeve tech tee','#e76f8a',52,64,''],['base','Long-sleeve tech shirt','#e76f8a',38,52,''],['base','Thermal long-sleeve','#7a5fb0',N,38,''],
+ ['outer','Rain shell','#f2c230',33,62,'wet'],['outer','Wind vest','#2a9d8f',38,55,'wind'],['outer','Light running jacket','#2a9d8f',22,38,''],['outer','Insulated running jacket','#264653',N,22,''],
+ ['bottom','Running shorts','#22262d',55,N,''],['bottom','Bike shorts','#22262d',45,55,''],['bottom','Capri tights','#22262d',35,45,''],['bottom','Running tights','#22262d',20,35,''],['bottom','Fleece-lined tights','#1a1d22',N,20,''],
+ ['hands','Light gloves','#3a3f4a',26,42,''],['hands','Mittens','#3a3f4a',N,26,''],
+ ['feet','Thin running socks','#e9ecef',40,N,''],['feet','Wool running socks','#9aa3ae',N,40,''],
+ ['extra','Sports bra (underneath)','#2a9d8f',N,75,''],['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Reflective vest + light','#c8f031',N,N,'dark'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Anti-chafe balm','#b8c2cc',N,N,'muggy'],['extra','Trail spikes for traction','#777',N,N,'snow']],
+work:[
+ ['head','Ball cap','#2b2f36',55,N,'sun'],['head','Beanie','#8a5a44',N,40,''],
+ ['neck','Scarf or neck gaiter','#9c6644',N,30,''],
+ ['base','T-shirt','#cdb4db',45,N,''],['base','Thermal base layer','#7a5fb0',N,45,''],
+ ['shirt','Long-sleeve top','#b56576',N,68,''],
+ ['mid','Fleece or hoodie','#6d6875',N,56,''],
+ ['outer','Rain jacket','#f2c230',33,72,'wet'],['outer','Light jacket','#4a6b8a',46,62,'wind'],['outer','Mid-weight jacket','#a8743a',35,46,''],['outer','Insulated jacket','#3e4a3d',N,35,''],
+ ['bottom','Shorts','#6d6250',78,N,''],['bottom','Pants or jeans','#3f5170',36,78,''],['bottom','Fleece-lined leggings','#2b2d42',N,36,''],
+ ['hands','Gloves','#c9a86a',36,N,''],['hands','Insulated gloves','#3a3f4a',N,36,''],
+ ['feet','Waterproof boots','#5b4636',N,N,'wet'],['feet','Boots + wool socks','#7a5a3c',N,45,''],['feet','Shoes or boots','#7a5a3c',45,N,''],
+ ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Headlamp or hi-vis','#c8f031',N,N,'dark'],['extra','Extra water','#3aa0d8',N,N,'hot'],['extra','Hand warmers','#e2564c',N,25,'']]};
+const LOOK=Object.assign({body:'m',skin:'#e8b996',hair:'short',hc:'#3b2a20'},(()=>{try{return JSON.parse(localStorage.getItem('dfi_look'))||{}}catch(e){return{}}})());
+const SKINS=['#f6d7bd','#e8b996','#cf9a6c','#a8704a','#7d4b2c','#4f2f1d'],HCOL=['#1f1a17','#3b2a20','#6b4a2f','#c9a35f','#8d3b1f','#9a9a9a'];
 const num=v=>v==null||v===''||isNaN(+v)?null:+v;
 const hex6=c=>{c=String(c||'');if(/^#[0-9a-f]{3}$/i.test(c))c='#'+[...c.slice(1)].map(x=>x+x).join('');return/^#[0-9a-f]{6}$/i.test(c)?c:'#888888'};
 function normList(a){const out=[],by={};
@@ -324,7 +357,7 @@ function normList(a){const out=[],by={};
     if(by[k]){for(const r of rules)if(!by[k].rules.some(q=>q.when===r.when&&q.min===r.min&&q.max===r.max))by[k].rules.push(r)}
     else{const it={id:String(x.id||'i'+out.length+'_'+Date.now()),slot,name,color:hex6(x.color),style:typeof x.style==='string'?x.style:'',rules:rules.length?rules:[{when:'',min:null,max:null}]};by[k]=it;out.push(it)}}
   return out}
-const mk=m=>normList(DEF[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]})));
+const mk=m=>normList((LOOK.body==='f'?DEF_F:DEF)[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]})));
 const ls={get(k,d){try{const v=localStorage.getItem('dfi_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dfi_'+k,JSON.stringify(v))}catch(e){}}};
 function migrate(){if(ls.get('wv',1)<3){for(const m of['run','work'])if(!S.ward[m].some(x=>/sunglass/i.test(x.name)))S.ward[m].push({id:m+'sg_'+Date.now(),slot:'extra',name:'Sunglasses',color:'#111111',min:null,max:null,when:'sun'});ls.set('wv',3)}S.ward={run:normList(S.ward.run),work:normList(S.ward.work)};ls.set('ward',S.ward)}
 const S={mode:ls.get('mode','run'),pref:ls.get('pref',{run:1,work:0}),ward:(()=>{const WV=2,old=ls.get('ward',null);if(old&&ls.get('wv',1)>=WV)return old;if(old)ls.set('ward_backup',old);ls.set('wv',WV);const w={run:mk('run'),work:mk('work')};ls.set('ward',w);return w})(),recent:ls.get('recent',[]),place:ls.get('place',null),wx:null,idx:0,sel:0};
@@ -397,46 +430,45 @@ function outfit(w,m=S.mode,x=0){
 function why(r){if(!r)return'';if(r.when)return CONDS[r.when];if(r.min!=null&&r.max!=null)return r.min+'–'+r.max+'°F';if(r.min!=null)return r.min+'°F and up';if(r.max!=null)return'below '+r.max+'°F';return'always'}
 
 /* ---------- figure ---------- */
-const TOP={none:'Sleeveless / vest',short:'Short sleeve',long:'Long sleeve'};
+const TOP={crop:'Crop / sports bra',none:'Sleeveless / vest',short:'Short sleeve',long:'Long sleeve'};
 const STY={head:{cap:'Cap / visor',beanie:'Beanie',band:'Headband'},base:TOP,shirt:TOP,mid:TOP,outer:TOP,bottom:{short:'Shorts',knee:'Knee length',long:'Full length'}};
 function styleOf(it){if(it.style&&STY[it.slot]&&STY[it.slot][it.style])return it.style;const n=it.name;
   if(it.slot==='head')return/beanie|knit|toque/i.test(n)?'beanie':/band|ear/i.test(n)?'band':'cap';
   if(it.slot==='bottom')return/short/i.test(n)?'short':/half|capri|3\/4|knee/i.test(n)?'knee':'long';
-  if(STY[it.slot]===TOP)return/vest|singlet|tank|sleeveless/i.test(n)?'none':/long|thermal|hood|fleece|jacket|shell|flannel|base layer|atom|puffer/i.test(n)?'long':/short|tee|t-shirt/i.test(n)?'short':'long';
+  if(STY[it.slot]===TOP)return/sports bra|crop/i.test(n)?'crop':/vest|singlet|tank|sleeveless/i.test(n)?'none':/long|thermal|hood|fleece|jacket|shell|flannel|base layer|atom|puffer/i.test(n)?'long':/short|tee|t-shirt/i.test(n)?'short':'long';
   return''}
-const sleeve=it=>({none:0,short:.32,long:1})[styleOf(it)]??1;
+const sleeve=it=>({crop:0,none:0,short:.32,long:1})[styleOf(it)]??1;
 function figure(o){
-  const P=o.pick,skin='#e8b996',dk='rgba(0,0,0,.18)';
+  const P=o.pick,skin=LOOK.skin,hc=LOOK.hc,F=LOOK.body==='f',dk='rgba(0,0,0,.18)',sx=F?74:70,hx=F?71:74;
   const arm=(x1,x2,len,col,w)=>`<line x1="${x1}" y1="84" x2="${x1+(x2-x1)*len}" y2="${84+96*len}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const torso=e=>F?`M${74-e} ${78-e/2}Q100 ${70-e} ${126+e} ${78-e/2}Q${116+e/2} 128 ${129+e/2} ${178+e/2}H${71-e/2}Q${84-e/2} 128 ${74-e} ${78-e/2}Z`:`M${70-e} ${77-e/2}Q100 ${68-e} ${130+e} ${77-e/2}L${126+e/2} ${178+e/2}H${74-e/2}Z`;
   let s=`<defs><radialGradient id="gl" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="100" cy="150" rx="98" ry="150" fill="url(#gl)"/><ellipse cx="100" cy="322" rx="56" ry="6" fill="${dk}"/>`;
-  if(o.c.wet)for(let i=0;i<14;i++)s+=`<line x1="${12+i*13}" y1="${20+(i*37)%120}" x2="${8+i*13}" y2="${32+(i*37)%120}" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>`;
-  // legs
+  if(o.c&&o.c.wet)for(let i=0;i<14;i++)s+=`<line x1="${12+i*13}" y1="${20+(i*37)%120}" x2="${8+i*13}" y2="${32+(i*37)%120}" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>`;
   s+=`<line x1="88" y1="178" x2="84" y2="310" stroke="${skin}" stroke-width="20" stroke-linecap="round"/><line x1="112" y1="178" x2="116" y2="310" stroke="${skin}" stroke-width="20" stroke-linecap="round"/>`;
   if(P.feet)s+=`<rect x="74" y="292" width="20" height="16" rx="5" fill="${P.feet.color}"/><rect x="106" y="292" width="20" height="16" rx="5" fill="${P.feet.color}"/>`;
   s+=`<path d="M70 312q14-8 26 0v8H70z" fill="#2a2d33"/><path d="M104 312q12-8 26 0v8h-26z" fill="#2a2d33"/>`;
   if(P.bottom){const bs=styleOf(P.bottom),sh=bs==='short',y=sh?222:bs==='knee'?262:304,c=P.bottom.color;
-    s+=`<path d="M74 168H126L${sh?129:126} ${y}H${sh?103:105}L100 196L${sh?97:95} ${y}H${sh?71:74}Z" fill="${c}"/><path d="M100 196V${y}" stroke="${dk}" stroke-width="1.5"/>`}
-  // arms (skin)
-  s+=arm(70,52,1,skin,15)+arm(130,148,1,skin,15);
-  // torso + layers
-  s+=`<rect x="92" y="56" width="16" height="20" fill="${skin}"/>`;
-  const layers=['base','shirt','mid','outer'].filter(k=>P[k]);
-  if(!layers.length)s+=`<path d="M72 78Q100 70 128 78L124 176H76Z" fill="${skin}"/>`;
-  layers.forEach((k,i)=>{const it=P[k],e=i*2,L=sleeve(it),c=it.color,single=k==='base'&&!L;
-    if(L)s+=arm(70-e/2,52-e/2,L,c,16+e)+arm(130+e/2,148+e/2,L,c,16+e);
-    s+=single?`<path d="M80 76Q100 88 120 76L126 178H74Z" fill="${c}"/>`:`<path d="M${70-e} ${77-e/2}Q100 ${68-e} ${130+e} ${77-e/2}L${126+e/2} ${178+e/2}H${74-e/2}Z" fill="${c}"/>`;
+    s+=`<path d="M${hx} 168H${200-hx}L${sh?200-hx+3:126} ${y}H${sh?103:105}L100 196L${sh?97:95} ${y}H${sh?hx-3:74}Z" fill="${c}"/><path d="M100 196V${y}" stroke="${dk}" stroke-width="1.5"/>`}
+  s+=arm(sx,52,1,skin,15)+arm(200-sx,148,1,skin,15);
+  if(LOOK.hair==='long')s+=`<path d="M77 34Q76 12 100 12Q124 12 123 34L127 90Q100 99 73 90Z" fill="${hc}"/>`;
+  if(LOOK.hair==='pony')s+=`<path d="M116 22Q140 28 134 72Q130 84 123 74Q129 48 112 30Z" fill="${hc}"/>`;
+  s+=`<rect x="92" y="56" width="16" height="20" fill="${skin}"/><path d="${torso(0)}" fill="${skin}"/>`;
+  ['base','shirt','mid','outer'].filter(k=>P[k]).forEach((k,i)=>{const it=P[k],e=i*2,st=styleOf(it),L=sleeve(it),c=it.color;
+    if(L)s+=arm(sx-e/2,52-e/2,L,c,16+e)+arm(200-sx+e/2,148+e/2,L,c,16+e);
+    if(st==='crop')s+=`<path d="M${sx} 78Q100 70 ${200-sx} 78L${200-sx-3} 124H${sx+3}Z" fill="${c}"/>`;
+    else if(k==='base'&&!L)s+=F?`<path d="M82 76Q100 88 118 76Q116 128 129 178H71Q84 128 82 76Z" fill="${c}"/>`:`<path d="M80 76Q100 88 120 76L126 178H74Z" fill="${c}"/>`;
+    else s+=`<path d="${torso(e)}" fill="${c}"/>`;
     if(k==='outer'&&L)s+=`<path d="M100 ${70-e}V${178+e/2}" stroke="${dk}" stroke-width="2"/><path d="M88 ${70-e}L100 84L112 ${70-e}" fill="none" stroke="${dk}" stroke-width="2"/>`;
     if(/reflect|hi-vis/i.test(it.name))s+=`<path d="M78 130H122M78 150H122" stroke="#fff" stroke-width="4"/>`;
   });
-  if(o.extras.some(x=>/reflect|hi-vis/i.test(x.name)))s+=`<path d="M84 74L100 120L116 74M76 140H124" stroke="${o.extras.find(x=>/reflect|hi-vis/i.test(x.name)).color}" stroke-width="6" fill="none"/>`;
-  if(P.hands)s+=`<circle cx="52" cy="181" r="9" fill="${P.hands.color}"/><circle cx="148" cy="181" r="9" fill="${P.hands.color}"/>`;
-  else s+=`<circle cx="52" cy="181" r="7.5" fill="${skin}"/><circle cx="148" cy="181" r="7.5" fill="${skin}"/>`;
-  // head
+  const rv=o.extras.find(x=>/reflect|hi-vis/i.test(x.name));if(rv)s+=`<path d="M84 74L100 120L116 74M76 140H124" stroke="${rv.color}" stroke-width="6" fill="none"/>`;
+  const hand=P.hands?[9,P.hands.color]:[7.5,skin];s+=`<circle cx="52" cy="181" r="${hand[0]}" fill="${hand[1]}"/><circle cx="148" cy="181" r="${hand[0]}" fill="${hand[1]}"/>`;
   s+=`<circle cx="100" cy="38" r="22" fill="${skin}"/>`;
+  if(LOOK.hair!=='none')s+=`<path d="M77 40Q75 13 100 13Q125 13 123 40Q119 26 100 25Q81 26 77 40Z" fill="${hc}"/>`;
   if(P.neck)s+=`<rect x="88" y="54" width="24" height="18" rx="6" fill="${P.neck.color}"/>`;
-  if(P.head){const n=P.head.name,c=P.head.color;
-    const hs=styleOf(P.head);if(hs==='beanie')s+=`<path d="M77 36A23 23 0 0 1 123 36V38H77Z" fill="${c}"/><rect x="76" y="32" width="48" height="8" rx="4" fill="${c}"/><circle cx="100" cy="12" r="5" fill="${c}"/>`;
+  if(P.head){const c=P.head.color,hs=styleOf(P.head);
+    if(hs==='beanie')s+=`<path d="M77 36A23 23 0 0 1 123 36V38H77Z" fill="${c}"/><rect x="76" y="32" width="48" height="8" rx="4" fill="${c}"/><circle cx="100" cy="12" r="5" fill="${c}"/>`;
     else if(hs==='band')s+=`<rect x="77" y="26" width="46" height="10" rx="5" fill="${c}"/>`;
     else s+=`<path d="M78 32A22 20 0 0 1 122 32Z" fill="${c}"/><path d="M78 32H136Q132 38 120 37H78Z" fill="${c}"/>`}
   if(o.extras.some(x=>/sunglass/i.test(x.name)))s+=`<rect x="86" y="36" width="12" height="7" rx="3" fill="#15171b"/><rect x="102" y="36" width="12" height="7" rx="3" fill="#15171b"/><path d="M98 39H102" stroke="#15171b" stroke-width="2"/>`;
@@ -758,6 +790,20 @@ function renderRun(ws,dur,st,en,cut){
   h+=`<div class="card rfull"><h3>Bring</h3><ul>${[...new Set(bring)].map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${aqiMax>100?`<div class="rnote"><b>AQI ${aqiMax}:</b> consider an easier effort.</div>`:''}${maxSum>100?`<div class="rnote"><b>Heat ${maxSum}</b> (temp + dew pt): ${maxSum>180?'too hot for hard running.':'start slow, douse with water.'}</div>`:''}</div>`;
   $('rRes').innerHTML=h;
 }
+
+/* ---------- figure look ---------- */
+function renderLook(){
+  $('lSkin').innerHTML=SKINS.map(c=>`<button type="button" data-v="${c}" style="background:${c}" aria-label="Skin tone" aria-pressed="${c===LOOK.skin}"></button>`).join('');
+  $('lHc').innerHTML=HCOL.map(c=>`<button type="button" data-v="${c}" style="background:${c}" aria-label="Hair color" aria-pressed="${c===LOOK.hc}"></button>`).join('');
+  document.querySelectorAll('#lBody button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===LOOK.body));
+  document.querySelectorAll('#lHair button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===LOOK.hair));
+  $('lStart').textContent='Use '+(LOOK.body==='f'?'women’s':'men’s')+' starter wardrobe';
+}
+const setLook=(k,v)=>{LOOK[k]=v;ls.set('look',LOOK);renderLook();render()};
+[['lBody','body'],['lHair','hair'],['lSkin','skin'],['lHc','hc']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLook(k,b.dataset.v)}));
+let lArm=false;$('lStart').onclick=()=>{if(!lArm){lArm=true;$('lStart').textContent='Tap again to replace both lists';setTimeout(()=>{lArm=false;renderLook()},3000);return}
+  lArm=false;ls.set('ward_backup',S.ward);S.ward={run:mk('run'),work:mk('work')};save();renderLook();render()};
+renderLook();
 
 /* ---------- tabs ---------- */
 function route(){const w=location.hash==='#wardrobe',t=location.hash==='#trip',r=location.hash==='#run';$('vF').hidden=w||t||r;$('vWard').hidden=!w;$('vTrip').hidden=!t;$('vRun').hidden=!r;if(!w&&!t&&!r){drawChart();if(S.wx)render()}if(t){initTrip();renderTrip()}if(r)initRun()}
