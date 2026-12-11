@@ -31,7 +31,9 @@ header{padding:18px 0 14px}
 .brand{font-weight:700;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .brand i{width:14px;height:14px;border-radius:50%;background:var(--t);display:inline-block;transition:background .6s}
 .search{position:relative;flex:1 1 320px;max-width:520px}
-.search input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 16px 0 44px;font-size:16px}
+.search input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 52px 0 44px;font-size:16px}
+.loc{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--mute);display:grid;place-items:center}.loc:hover{background:light-dark(#eef0f3,#22262d);color:var(--ink)}
+.tlink{border:1px solid var(--ink);border-radius:99px;padding:7px 14px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 .search svg{position:absolute;left:14px;top:14px;opacity:.5}
 .sugg{position:absolute;z-index:5;top:54px;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0002;overflow:hidden;display:none}
 .sugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 16px;min-height:44px}
@@ -51,6 +53,7 @@ header{padding:18px 0 14px}
     <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <input id="q" type="search" autocomplete="off" placeholder="City, state — e.g. Boulder, CO" aria-label="US city">
+      <button class="loc" id="loc" type="button" aria-label="Use my location" title="Use my location"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
       <div class="sugg" id="sugg" role="listbox"></div>
     </div>
   </div>
@@ -62,6 +65,7 @@ header{padding:18px 0 14px}
     <div class="seg" id="pref" role="group" aria-label="Warmth">
       <button data-v="-2">much colder</button><button data-v="-1">colder</button><button data-v="0">average</button><button data-v="1">warmer</button><button data-v="2">much warmer</button>
     </div>
+    <a class="tlink" href="#trip">Plan a trip</a>
     <div class="recent" id="recent"></div>
   </div>
 </header>
@@ -76,7 +80,7 @@ header{padding:18px 0 14px}
 .strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
 .hr{flex:0 0 108px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:0 0 10px;text-align:left;overflow:hidden;transition:transform .15s}
 .hr .bar{height:6px}
-.hr .in{padding:8px 11px 0}.hr .fl+.fl{color:var(--ink);font-weight:500}
+.hr .in{padding:8px 11px 0}.hr .fl+.fl{color:var(--ink);font-weight:500}.hr .bd{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-top:4px;color:#fff;white-space:nowrap}
 .hr .h{font-size:13px;color:var(--mute);white-space:nowrap}
 .hr .tp{font-size:24px;font-weight:600;line-height:1.1;white-space:nowrap}
 .hr .fl{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -102,6 +106,7 @@ header{padding:18px 0 14px}
 .stats b{font-weight:600;white-space:nowrap}
 .dress{display:inline-flex;align-items:baseline;gap:10px;background:#ffffff26;border-radius:14px;padding:8px 14px;margin-bottom:14px}
 .dress strong{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1}
+.adv{display:grid;gap:6px;margin:0 0 14px}.adv div{background:#0000001f;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.35}.adv b{font-weight:600}
 .items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .items li{display:flex;gap:10px;align-items:center;background:#ffffff1f;border-radius:12px;padding:9px 12px}
 .items .sw{width:16px;height:16px;border-radius:5px;flex:none;box-shadow:0 0 0 2px #ffffff80}
@@ -118,6 +123,7 @@ header{padding:18px 0 14px}
         <div class="when" id="when">&nbsp;</div>
         <div class="stats" id="stats"></div>
         <div class="dress" id="dress"></div>
+        <div class="adv" id="adv"></div>
         <ul class="items" id="items"></ul>
       </div>
     </div>
@@ -190,10 +196,48 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
   </details>
 </section>
 
+<style>
+.trip{padding-block:10px 60px}
+.trip h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.tform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end;margin-top:12px}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--mute)}.fld.wide{grid-column:1/-1}
+.fld input,.tform select{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px;color:var(--ink)}
+.fld .search{max-width:none}.fld .search input{padding-left:44px}
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;min-height:48px}
+.chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
+.tform select{height:40px;padding:0 8px}
+.tdays{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-top:18px}
+.td{flex:0 0 min(78vw,250px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.td .bar{height:6px}.td .in{padding:10px 12px}
+.td h4{margin:0;font-size:15px;font-weight:600}.td .hl{font-size:13px;color:var(--mute);margin-bottom:6px}
+.td .blk{font-size:13px;line-height:1.35;margin-top:8px}.td .blk b{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.pack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:6px}
+.pack h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.pi{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.pi:first-of-type{border-top:0}
+.pi input{width:22px;height:22px;flex:none;accent-color:var(--ink)}
+.pi .q{font-weight:600;min-width:2.2em;white-space:nowrap}.pi small{display:block;color:var(--mute);font-size:12px}
+.pi:has(input:checked) span{opacity:.45;text-decoration:line-through}
+.tmsg{margin-top:14px;color:var(--mute)}
+</style>
+<section class="wrap trip" id="vTrip" hidden>
+  <a class="back" href="#">‹ Back to forecast</a>
+  <h2>Trip packing list</h2>
+  <p class="sub">Pick a destination and dates within the next 16 days. Forecasts past about a week are rough, so rebuild the list a day or two before you leave.</p>
+  <div class="card tform">
+    <label class="fld wide">Destination<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="tq" type="search" autocomplete="off" placeholder="City, state"><div class="sugg" id="tsugg" role="listbox"></div></div></label>
+    <label class="fld">Arrive<input type="date" id="tStart"></label>
+    <label class="fld">Leave<input type="date" id="tEnd"></label>
+    <label class="chk"><input type="checkbox" id="tRun"> Running at <select id="tRunH" aria-label="Run time"></select></label>
+    <label class="chk"><input type="checkbox" id="tOut"> Outdoors <select id="tO1" aria-label="From"></select> to <select id="tO2" aria-label="To"></select></label>
+    <button class="btn pri" id="tGo" type="button">Build packing list</button>
+  </div>
+  <div id="tRes"></div>
+</section>
 <script>
 {
 const SLOTS={head:'Head',neck:'Neck',base:'Base top',shirt:'Shirt',mid:'Mid layer',outer:'Outer layer',bottom:'Bottoms',hands:'Hands',feet:'Feet',extra:'Extras'};
-const CONDS={'':'Any weather',sun:'Sunny daytime',uv:'UV 3+',wet:'Rain or snow',snow:'Snow',wind:'Windy',dark:'Dark out',hot:'Hot (75°F+)'};
+const CONDS={'':'Any weather',sun:'Sunny daytime',uv:'UV 3+',wet:'Rain or snow',snow:'Snow',wind:'Windy',dark:'Dark out',hot:'Hot (75°F+)',muggy:'Muggy (dew pt 65°+)'};
 const N=null;
 const DEF={
 run:[
@@ -204,7 +248,7 @@ run:[
  ['bottom','Split shorts','#22262d',50,N,''],['bottom','Running shorts','#22262d',40,50,''],['bottom','Running tights','#22262d',20,40,''],['bottom','Thermal tights','#1a1d22',N,20,''],
  ['hands','Light gloves','#3a3f4a',26,42,''],['hands','Mittens','#3a3f4a',N,26,''],
  ['feet','Thin running socks','#e9ecef',40,N,''],['feet','Wool running socks','#9aa3ae',N,40,''],
- ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Reflective vest + light','#c8f031',N,N,'dark'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Trail spikes for traction','#777',N,N,'snow']],
+ ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Reflective vest + light','#c8f031',N,N,'dark'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Anti-chafe balm','#b8c2cc',N,N,'muggy'],['extra','Trail spikes for traction','#777',N,N,'snow']],
 work:[
  ['head','Ball cap','#2b2f36',55,N,'sun'],['head','Beanie','#5b4636',N,40,''],
  ['neck','Neck gaiter','#5b6270',N,25,''],
@@ -240,14 +284,19 @@ async function geocode(q){
   if(st)res=res.filter(x=>x.admin1===st);
   return res.slice(0,6).map(x=>({name:x.name,st:ABBR[x.admin1]||x.admin1||'',lat:x.latitude,lon:x.longitude}));
 }
+const placeName=p=>p.st?p.name+', '+p.st:p.name;
+const HV='temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,uv_index,is_day';
+const rows=(h,i0,n,aqm)=>h.time.slice(i0,i0+n).map((t,k)=>{const i=i0+k;return{t,temp:h.temperature_2m[i],feel:h.apparent_temperature[i],rh:h.relative_humidity_2m[i],dew:h.dew_point_2m[i],pop:h.precipitation_probability[i]??0,code:h.weather_code[i],wind:h.wind_speed_10m[i],gust:h.wind_gusts_10m[i],uv:h.uv_index[i]??0,day:!!h.is_day[i],aqi:aqm?aqm[t]??null:null}});
 async function loadWx(p){
-  $('where').textContent='Loading '+p.name+', '+p.st+'…';
-  const u='https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,uv_index,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=3';
+  $('where').textContent='Loading '+placeName(p)+'…';
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&hourly='+HV+'&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=3';
   try{
-    const j=await(await fetch(u)).json();const h=j.hourly;
+    const aqU='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+p.lat+'&longitude='+p.lon+'&hourly=us_aqi&timezone=auto&forecast_days=3';
+    const[j,aq]=await Promise.all([fetch(u).then(r=>r.json()),fetch(aqU).then(r=>r.json()).catch(()=>null)]);const h=j.hourly;
+    const aqm={};if(aq&&aq.hourly)aq.hourly.time.forEach((t,k)=>{if(aq.hourly.us_aqi[k]!=null)aqm[t]=Math.round(aq.hourly.us_aqi[k])});
     const now=new Date(Date.now()+j.utc_offset_seconds*1000).toISOString().slice(0,13)+':00';
     let i0=h.time.indexOf(now);if(i0<0)i0=0;
-    S.wx=h.time.slice(i0,i0+48).map((t,k)=>{const i=i0+k;return{t,temp:h.temperature_2m[i],feel:h.apparent_temperature[i],rh:h.relative_humidity_2m[i],pop:h.precipitation_probability[i]??0,code:h.weather_code[i],wind:h.wind_speed_10m[i],gust:h.wind_gusts_10m[i],uv:h.uv_index[i]??0,day:!!h.is_day[i]}});
+    S.wx=rows(h,i0,48,aqm);
     S.place=p;S.sel=0;ls.set('place',p);
     S.recent=[p,...S.recent.filter(r=>!(r.name===p.name&&r.st===p.st))].slice(0,4);ls.set('recent',S.recent);
     render();
@@ -255,14 +304,26 @@ async function loadWx(p){
 }
 const WET=c=>(c>=51&&c<=67)||(c>=71&&c<=86)||c>=95, SNOW=c=>(c>=71&&c<=77)||c===85||c===86;
 function wdesc(c){return c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorms'}
-function conds(w,eff){const c={'':true};c.sun=w.day&&w.code<=2;c.uv=w.uv>=3;c.snow=SNOW(w.code)||(w.pop>=50&&w.temp<=33);c.wet=c.snow||WET(w.code)||w.pop>=50;c.wind=w.wind>=15||w.gust>=25;c.dark=!w.day;c.hot=eff>=75;return c}
+function conds(w,eff){const c={'':true};c.sun=w.day&&w.code<=2;c.uv=w.uv>=3;c.snow=SNOW(w.code)||(w.pop>=50&&w.temp<=33);c.wet=c.snow||WET(w.code)||w.pop>=50;c.wind=w.wind>=15||w.gust>=25;c.dark=!w.day;c.hot=eff>=75;c.muggy=(w.dew??0)>=65;return c}
 const chill=w=>w.temp<=50&&w.wind>3?Math.round(35.74+.6215*w.temp-35.75*w.wind**.16+.4275*w.temp*w.wind**.16):null;
-const effT=w=>Math.round(w.feel+(S.pref[S.mode]||0)*5);
+const effT=(w,m=S.mode)=>Math.round(w.feel+(S.pref[m]||0)*5);
+
+/* ---------- heat & air ---------- */
+const HEAT=[[110,'about 0–0.5%'],[120,'about 1–2%'],[130,'about 2–3%'],[140,'about 3–4.5%'],[150,'about 4.5–6%'],[160,'about 6–8%'],[170,'about 8–10%'],[180,'about 10–12%']];
+const aqiCat=a=>a<=50?['Good','#3a9d5d']:a<=100?['Moderate','#c9a227']:a<=150?['Unhealthy for sensitive groups','#e07b26']:a<=200?['Unhealthy','#d23b2c']:a<=300?['Very unhealthy','#8e3fa8']:['Hazardous','#7a1f2b'];
+function advice(w){const n=[],sum=Math.round(w.temp+w.dew);
+  if(S.mode==='run'&&sum>100){const b=HEAT.find(x=>sum<=x[0]);n.push(`<b>Heat:</b> temp + dew point = ${sum}. `+(b?`Expect to run ${b[1]} slower at the same effort.`:'Hard running isn’t recommended — go easy, go early, or go indoors.'))}
+  if(w.dew>=65)n.push('<b>Muggy:</b> sweat won’t evaporate well, so you’ll heat up faster than the temperature suggests. Drink more than usual.');
+  else if(w.dew>=60&&w.temp>=70)n.push('<b>Sticky:</b> humidity is starting to matter. Lighter, looser fabrics.');
+  if(w.aqi!=null&&w.aqi>100)n.push(`<b>Air quality:</b> ${aqiCat(w.aqi)[0].toLowerCase()} (AQI ${w.aqi}). `+(w.aqi>150?'Move hard efforts indoors or reschedule.':'Keep hard efforts shorter, especially if you’re sensitive.'));
+  return n}
+function badges(x){let b='';if(x.aqi!=null&&x.aqi>100)b+=`<span class="bd" style="background:${aqiCat(x.aqi)[1]}">AQI ${x.aqi}</span> `;
+  const sum=Math.round(x.temp+x.dew);if(S.mode==='run'&&sum>=130)b+=`<span class="bd" style="background:#d2562c">heat ${sum}</span>`;else if(x.dew>=65)b+=`<span class="bd" style="background:#3a8fb7">muggy</span>`;return b?'<div>'+b+'</div>':''}
 
 /* ---------- outfit rules ---------- */
-function outfit(w){
-  const eff=effT(w),c=conds(w,eff),inR=it=>(it.min==null||eff>=it.min)&&(it.max==null||eff<it.max)&&c[it.when||''];
-  const list=S.ward[S.mode],pick={},extras=[];
+function outfit(w,m=S.mode){
+  const eff=effT(w,m),c=conds(w,eff),inR=it=>(it.min==null||eff>=it.min)&&(it.max==null||eff<it.max)&&c[it.when||''];
+  const list=S.ward[m],pick={},extras=[];
   for(const it of list)if(it.slot==='extra'&&inR(it))extras.push(it);
   for(const s of Object.keys(SLOTS)){if(s==='extra')continue;const cand=list.filter(it=>it.slot===s&&inR(it));cand.sort((a,b)=>(b.when?1:0)-(a.when?1:0));if(cand[0])pick[s]=cand[0]}
   return{eff,c,pick,extras};
@@ -324,23 +385,24 @@ function render(){
   document.querySelectorAll('#pref button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(S.pref[S.mode]||0)));
   document.querySelector('#pref').previousElementSibling.textContent=S.mode==='run'?'I run':'I feel';
   $('wtitle').textContent=S.mode==='run'?'My running wardrobe':'My outdoors wardrobe';
-  $('recent').innerHTML=S.recent.map((r,i)=>`<button data-i="${i}">${esc(r.name)}, ${esc(r.st)}</button>`).join('');
+  $('recent').innerHTML=S.recent.map((r,i)=>`<button data-i="${i}">${esc(placeName(r))}</button>`).join('');
   renderWard();
   if(!S.wx)return;
   const w=S.wx[S.sel],o=outfit(w),col=tcol(o.eff),on=lum(col)>.42?'#16181c':'#fff';
   document.documentElement.style.setProperty('--t',rgb(col));document.documentElement.style.setProperty('--on',on);
   document.querySelector('meta[name=theme-color]').content=rgb(col);
-  $('where').textContent=S.place.name+', '+S.place.st+' · '+(S.sel===0?'Right now':dayName(w.t));
+  $('where').textContent=placeName(S.place)+' · '+(S.sel===0?'Right now':dayName(w.t));
   $('when').textContent=(S.sel===0?'Now':fmtH(w.t))+' · '+wdesc(w.code);
-  $('stats').innerHTML=`<span>Temp <b>${Math.round(w.temp)}°</b></span><span>Real feel <b>${Math.round(w.feel)}°</b></span>${chill(w)!=null?`<span>Wind chill <b>${chill(w)}°</b></span>`:''}<span>Wind <b>${Math.round(w.wind)} mph</b>${w.gust>=20?` <b>(gusts ${Math.round(w.gust)})</b>`:''}</span><span>Rain <b>${w.pop}%</b></span><span>Humidity <b>${w.rh}%</b></span>${w.day?`<span>UV <b>${Math.round(w.uv)}</b></span>`:''}`;
+  $('stats').innerHTML=`<span>Temp <b>${Math.round(w.temp)}°</b></span><span>Real feel <b>${Math.round(w.feel)}°</b></span>${chill(w)!=null?`<span>Wind chill <b>${chill(w)}°</b></span>`:''}<span>Wind <b>${Math.round(w.wind)} mph</b>${w.gust>=20?` <b>(gusts ${Math.round(w.gust)})</b>`:''}</span><span>Rain <b>${w.pop}%</b></span><span>Humidity <b>${w.rh}%</b></span><span>Dew point <b>${Math.round(w.dew)}°</b></span>${w.aqi!=null?`<span>AQI <b>${w.aqi}</b> ${aqiCat(w.aqi)[0].toLowerCase()}</span>`:''}${w.day?`<span>UV <b>${Math.round(w.uv)}</b></span>`:''}`;
   $('dress').innerHTML=`<span>Dress for</span><strong>${o.eff}°F</strong>`;
+  $('adv').innerHTML=advice(w).map(t=>`<div>${t}</div>`).join('');
   const worn=[...Object.keys(SLOTS).filter(k=>o.pick[k]).map(k=>o.pick[k]),...o.extras];
   $('items').innerHTML=worn.map(it=>`<li><span class="sw" style="background:${esc(it.color)}"></span><span>${esc(it.name)}<small>${SLOTS[it.slot]} · ${esc(why(it,o.c))}</small></span></li>`).join('')||'<li>Nothing in your wardrobe matches — add an item below.</li>';
   $('fig').innerHTML=figure(o);
   let html='',last='';
   S.wx.forEach((x,i)=>{const d=x.t.slice(0,10);if(d!==last&&i>0)html+=`<div class="day">${dayName(x.t)}</div>`;last=d;
     const ox=outfit(x),c=tcol(ox.eff);
-    html+=`<button class="hr" data-i="${i}" aria-pressed="${i===S.sel}"><div class="bar" style="background:${rgb(c)}"></div><div class="in">${icon(x)}<div class="h">${i===0?'Now':fmtH(x.t)}${x.pop>=30?` · <span class="pp">${x.pop}%</span>`:''}</div><div class="tp">${Math.round(x.temp)}°</div><div class="fl">real feel ${Math.round(x.feel)}°</div><div class="fl">dress for ${ox.eff}°</div></div></button>`});
+    html+=`<button class="hr" data-i="${i}" aria-pressed="${i===S.sel}"><div class="bar" style="background:${rgb(c)}"></div><div class="in">${icon(x)}<div class="h">${i===0?'Now':fmtH(x.t)}${x.pop>=30?` · <span class="pp">${x.pop}%</span>`:''}</div><div class="tp">${Math.round(x.temp)}°</div><div class="fl">real feel ${Math.round(x.feel)}°</div><div class="fl">dress for ${ox.eff}°</div>${badges(x)}</div></button>`});
   $('strip').innerHTML=html;
   $('gsub').textContent=S.mode==='run'?'When it peaks and dips, and how your kit changes by time of day, to help pick when to run (6 am–10 pm).':'When it peaks and dips, and when to add or shed a layer through the day (6 am–10 pm).';
   drawChart();renderPlan();
@@ -354,15 +416,21 @@ function renderWard(o){
 }
 
 /* ---------- events ---------- */
-let tmr,res=[],hi=0;
-const showS=()=>{$('sugg').style.display=res.length?'block':'none';$('sugg').innerHTML=res.map((r,i)=>`<button data-i="${i}" class="${i===hi?'on':''}">${esc(r.name)}, ${esc(r.st)} <small>${r.lat.toFixed(2)}, ${r.lon.toFixed(2)}</small></button>`).join('')};
-$('q').addEventListener('input',()=>{clearTimeout(tmr);const v=$('q').value;if(v.trim().length<2){res=[];showS();return}tmr=setTimeout(async()=>{try{res=await geocode(v);hi=0;showS()}catch(e){res=[];showS()}},250)});
-$('q').addEventListener('keydown',async e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+res.length)%Math.max(res.length,1);showS()}
-  if(e.key==='Enter'){e.preventDefault();if(!res.length)try{res=await geocode($('q').value)}catch(x){}if(res[hi]){choose(res[hi])}else{$('where').textContent='No US city found for “'+$('q').value+'”.'}}
-  if(e.key==='Escape'){res=[];showS()}});
-const choose=p=>{res=[];showS();$('q').value='';$('q').blur();loadWx(p)};
-$('sugg').addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();choose(res[+b.dataset.i])}});
-$('q').addEventListener('blur',()=>setTimeout(()=>{res=[];showS()},150));
+function attachSearch(inp,box,onPick){let tmr,res=[],hi=0;
+  const show=()=>{box.style.display=res.length?'block':'none';box.innerHTML=res.map((r,i)=>`<button type="button" data-i="${i}" class="${i===hi?'on':''}">${esc(placeName(r))} <small>${r.lat.toFixed(2)}, ${r.lon.toFixed(2)}</small></button>`).join('')};
+  const pick=p=>{res=[];show();onPick(p)};
+  inp.addEventListener('input',()=>{clearTimeout(tmr);const v=inp.value;if(v.trim().length<2){res=[];show();return}tmr=setTimeout(async()=>{try{res=await geocode(v);hi=0;show()}catch(e){res=[];show()}},250)});
+  inp.addEventListener('keydown',async e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+res.length)%Math.max(res.length,1);show()}
+    if(e.key==='Enter'){e.preventDefault();if(!res.length)try{res=await geocode(inp.value)}catch(x){}pick(res[hi]||null)}
+    if(e.key==='Escape'){res=[];show()}});
+  box.addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();pick(res[+b.dataset.i])}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{res=[];show()},150));}
+attachSearch($('q'),$('sugg'),p=>{if(!p){$('where').textContent='No US city found for “'+$('q').value+'”.';return}$('q').value='';$('q').blur();loadWx(p)});
+$('loc').onclick=()=>{if(!navigator.geolocation){$('where').textContent='Location isn’t available in this browser — type a city instead.';return}
+  $('where').textContent='Finding you…';
+  navigator.geolocation.getCurrentPosition(async pos=>{const lat=+pos.coords.latitude.toFixed(3),lon=+pos.coords.longitude.toFixed(3);let p={name:'My location',st:'',lat,lon};
+    try{const j=await(await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude='+lat+'&longitude='+lon)).json();const nm=j.city||j.locality;if(nm)p={name:String(nm),st:String(j.principalSubdivisionCode||'').replace(/^US-/,''),lat,lon}}catch(e){}
+    loadWx(p)},()=>{$('where').textContent='Couldn’t get your location. Allow location access for this site, or type a city.'},{timeout:12000,maximumAge:600000})};
 $('recent').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadWx(S.recent[+b.dataset.i])});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.v;save();render()}});
 $('pref').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.pref[S.mode]=+b.dataset.v;save();render()}});
@@ -434,9 +502,80 @@ function renderPlan(){
 }
 $('plan').addEventListener('click',e=>{const b=e.target.closest('.step');if(b){S.sel=+b.dataset.i;render();window.scrollTo({top:$('hero').offsetTop-8,behavior:'smooth'})}});
 
+/* ---------- trip ---------- */
+const TR=Object.assign({place:null,start:'',end:'',run:true,runH:6,out:true,o1:8,o2:17,checked:{}},ls.get('trip',{}));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const shortD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
+const hOpt=(a,b,v)=>{let o='';for(let h=a;h<=b;h++)o+=`<option value="${h}"${h===v?' selected':''}>${(h%12||12)+(h<12?' am':' pm')}</option>`;return o};
+let tripInit=false;
+function initTrip(){
+  const today=ymd(new Date()),max=addD(today,15);
+  for(const id of['tStart','tEnd']){$(id).min=today;$(id).max=max}
+  if(!TR.start||TR.start<today)TR.start=addD(today,1);if(!TR.end||TR.end<TR.start)TR.end=TR.start>max?max:addD(TR.start,3)>max?max:addD(TR.start,3);
+  $('tStart').value=TR.start;$('tEnd').value=TR.end;$('tRun').checked=TR.run;$('tOut').checked=TR.out;
+  $('tRunH').innerHTML=hOpt(4,21,TR.runH);$('tO1').innerHTML=hOpt(5,20,TR.o1);$('tO2').innerHTML=hOpt(6,22,TR.o2);
+  if(TR.place&&!$('tq').value)$('tq').value=placeName(TR.place);
+  if(!tripInit){tripInit=true;attachSearch($('tq'),$('tsugg'),p=>{if(!p){$('tRes').innerHTML='<p class="tmsg">No US city found for that name.</p>';return}TR.place=p;$('tq').value=placeName(p);$('tq').blur();ls.set('trip',TR)})}
+}
+function qty(it,uses,m){if(it.slot==='extra'||['head','neck','hands','outer'].includes(it.slot))return 1;if(it.slot==='feet')return /boot|shoe/i.test(it.name)?1:uses;if(it.slot==='base')return uses;if(it.slot==='shirt')return Math.ceil(uses/2);if(it.slot==='bottom')return m==='run'?uses:Math.ceil(uses/2);if(it.slot==='mid')return Math.ceil(uses/3);return 1}
+async function buildTrip(){
+  TR.start=$('tStart').value;TR.end=$('tEnd').value;TR.run=$('tRun').checked;TR.out=$('tOut').checked;TR.runH=+$('tRunH').value;TR.o1=+$('tO1').value;TR.o2=+$('tO2').value;
+  const out=$('tRes'),today=ymd(new Date()),max=addD(today,15);
+  if(!TR.place){out.innerHTML='<p class="tmsg">Pick a destination from the suggestions first.</p>';return}
+  if(!TR.start||!TR.end||TR.end<TR.start){out.innerHTML='<p class="tmsg">Check your dates — leave can’t be before arrive.</p>';return}
+  if(TR.start>max){out.innerHTML='<p class="tmsg">That trip is more than 16 days out, so there’s no forecast yet. Check back closer to the date.</p>';return}
+  if(!TR.run&&!TR.out){out.innerHTML='<p class="tmsg">Tick running, outdoors, or both.</p>';return}
+  const end=TR.end>max?max:TR.end,st=TR.start<today?today:TR.start;
+  if(TR.o2<=TR.o1)TR.o2=TR.o1+1;
+  TR.checked={};ls.set('trip',TR);out.innerHTML='<p class="tmsg">Building your list…</p>';
+  try{
+    const j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+TR.place.lat+'&longitude='+TR.place.lon+'&hourly='+HV+'&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&start_date='+st+'&end_date='+end)).json();
+    const all=rows(j.hourly,0,j.hourly.time.length,null),days={};all.forEach(x=>(days[x.t.slice(0,10)]??=[]).push(x));
+    const use={run:{},work:{}},cards=[];
+    const tally=(m,items,day)=>items.forEach(it=>{const u=use[m][it.id]??={it,days:[]};if(!u.days.includes(day))u.days.push(day)});
+    for(const[day,hs]of Object.entries(days)){
+      const at=h=>hs.find(x=>+x.t.slice(11,13)===h),temps=hs.map(x=>x.temp),c={day,hi:Math.round(Math.max(...temps)),lo:Math.round(Math.min(...temps)),pop:Math.max(...hs.map(x=>x.pop)),code:Math.max(...hs.filter(x=>x.day).map(x=>x.code).concat(0))};
+      if(TR.run){const w=at(TR.runH);if(w){const o=outfit(w,'run'),its=[...Object.keys(SLOTS).filter(k=>k!=='extra'&&o.pick[k]).map(k=>o.pick[k]),...o.extras];tally('run',its,day);c.run={eff:o.eff,its,w}}}
+      if(TR.out){const win=hs.filter(x=>{const h=+x.t.slice(11,13);return h>=TR.o1&&h<=TR.o2});if(win.length){const seen=new Map(),groups=[];let prev=null;
+        for(const w of win){const o=outfit(w,'work'),its=[...Object.keys(SLOTS).filter(k=>k!=='extra'&&o.pick[k]).map(k=>o.pick[k]),...o.extras];its.forEach(it=>seen.set(it.id,it));const sig=its.map(x=>x.id).join();if(sig!==prev){groups.push({h:w.t,its});prev=sig}}
+        const effs=win.map(w=>effT(w,'work'));tally('work',[...seen.values()],day);c.out={lo:Math.min(...effs),hi:Math.max(...effs),its:[...seen.values()],groups}}}
+      cards.push(c)}
+    // packing
+    const lines={run:[],work:[],both:[]},byName={};
+    for(const m of['run','work'])for(const u of Object.values(use[m])){const k=u.it.name.trim().toLowerCase();(byName[k]??=[]).push({m,...u})}
+    for(const arr of Object.values(byName)){const it=arr[0].it,ds=[...new Set(arr.flatMap(a=>a.days))].sort(),q=Math.max(...arr.map(a=>qty(a.it,a.days.length,a.m)));
+      lines[arr.length>1?'both':arr[0].m].push({name:it.name,color:it.color,q,ds,slot:it.slot})}
+    const order=Object.keys(SLOTS);for(const k in lines)lines[k].sort((a,b)=>order.indexOf(a.slot)-order.indexOf(b.slot));
+    TR.last={cards,lines,place:placeName(TR.place),st,end,cut:TR.end>max};ls.set('trip',TR);renderTrip();
+  }catch(e){out.innerHTML='<p class="tmsg">Couldn’t load the forecast for that trip. Check your connection and try again.</p>'}
+}
+function renderTrip(){
+  const L=TR.last;if(!L){$('tRes').innerHTML='';return}
+  const nm=its=>its.map(x=>esc(x.name)).join(', ');
+  let h=`<div class="tdays">`+L.cards.map(c=>{const col=rgb(tcol((c.hi+c.lo)/2));
+    let b=`<div class="td"><div class="bar" style="background:${col}"></div><div class="in"><h4>${shortD(c.day)}</h4><div class="hl">${c.hi}° / ${c.lo}° · ${wdesc(c.code)}${c.pop>=30?' · rain '+c.pop+'%':''}</div>`;
+    if(c.run)b+=`<div class="blk"><b>Run ${fmtH(c.run.w.t)} · dress for ${c.run.eff}°</b>${nm(c.run.its)}</div>`;
+    if(c.out){b+=`<div class="blk"><b>Outdoors · dress for ${c.out.lo===c.out.hi?c.out.lo:c.out.lo+'–'+c.out.hi}°</b>Start in ${nm(c.out.groups[0].its.filter(x=>x.slot!=='extra'))}`;
+      for(let i=1;i<c.out.groups.length;i++){const a=c.out.groups[i-1].its,z=c.out.groups[i].its,ai=new Set(a.map(x=>x.id)),zi=new Set(z.map(x=>x.id)),off=a.filter(x=>!zi.has(x.id)&&x.slot!=='extra'),on=z.filter(x=>!ai.has(x.id)&&x.slot!=='extra');
+        if(off.length||on.length)b+=`<br>${fmtH(c.out.groups[i].h)}: ${off.length?'<span class="off">off '+nm(off)+'</span>':''}${off.length&&on.length?' · ':''}${on.length?'<span class="on">on '+nm(on)+'</span>':''}`}
+      b+='</div>'}
+    return b+'</div></div>'}).join('')+`</div>`;
+  const sec=(t,k)=>L.lines[k].length?`<div class="card"><h3>${t}</h3>${L.lines[k].map(x=>{const id=k+':'+x.name;return`<label class="pi"><input type="checkbox" data-k="${esc(id)}"${TR.checked[id]?' checked':''}><span class="q">${x.q} ×</span><span>${esc(x.name)}<small>${x.ds.length===L.cards.length?'every day':x.ds.map(d=>shortD(d).split(',')[0]).join(', ')}</small></span></label>`}).join('')}</div>`:'';
+  h+=`<div class="hhead" style="margin-top:6px"><h2 style="font-size:20px;margin:0">Pack for ${esc(L.place)}</h2><button class="btn" id="tCopy" type="button">Copy list</button></div>`;
+  if(L.cut)h+='<p class="tmsg">The last days of your trip are past the 16-day forecast, so they aren’t included yet.</p>';
+  h+=`<div class="pack">${sec('Running','run')}${sec('Outdoors','work')}${sec('For both','both')}</div><p class="note" style="margin-top:12px">Base tops and socks are one per day used, running bottoms one per run, shirts and pants one per two days, fleeces one per three, and boots, jackets and accessories one each.</p>`;
+  $('tRes').innerHTML=h;
+}
+$('tGo').onclick=buildTrip;
+$('tRes').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){TR.checked[k]=e.target.checked;ls.set('trip',TR)}});
+$('tRes').addEventListener('click',async e=>{if(e.target.id!=='tCopy')return;const L=TR.last,t='Packing for '+L.place+'\n'+[['Running','run'],['Outdoors','work'],['For both','both']].filter(([,k])=>L.lines[k].length).map(([n,k])=>'\n'+n+'\n'+L.lines[k].map(x=>'- '+x.q+' × '+x.name).join('\n')).join('\n');
+  try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy list',2000)});
+
 /* ---------- tabs ---------- */
-function route(){const w=location.hash==='#wardrobe';$('vF').hidden=w;$('vWard').hidden=!w;if(!w)drawChart()}
-document.querySelector('.back').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route();window.scrollTo(0,0)});
+function route(){const w=location.hash==='#wardrobe',t=location.hash==='#trip';$('vF').hidden=w||t;$('vWard').hidden=!w;$('vTrip').hidden=!t;if(!w&&!t)drawChart();if(t){initTrip();renderTrip()}}
+document.querySelectorAll('.back').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route();window.scrollTo(0,0)}));
+document.querySelector('.tlink').addEventListener('click',()=>setTimeout(()=>window.scrollTo(0,0),0));
 $('vF').querySelector('.flink').addEventListener('click',()=>setTimeout(()=>window.scrollTo(0,0),0));
 window.addEventListener('hashchange',route);route();
 
