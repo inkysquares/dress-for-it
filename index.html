@@ -43,6 +43,7 @@ header{padding:18px 0 14px}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{border:0;background:none;padding:8px 14px;border-radius:9px;min-height:40px;font-weight:500;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mctrl{margin:6px auto 14px}
 .lbl{font-size:13px;color:var(--mute);margin-right:2px}
 .recent{display:flex;gap:6px;flex-wrap:wrap}
 .recent button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;font-size:13px;color:var(--mute);min-height:34px}
@@ -58,13 +59,6 @@ header{padding:18px 0 14px}
     </div>
   </div>
   <div class="ctrls">
-    <div class="seg" id="mode" role="group" aria-label="Activity">
-      <button data-v="run" aria-pressed="true">Running</button><button data-v="work" aria-pressed="false">Outdoors</button>
-    </div>
-    <span class="lbl">I run</span>
-    <div class="seg" id="pref" role="group" aria-label="Warmth">
-      <button data-v="-2">much colder</button><button data-v="-1">colder</button><button data-v="0">average</button><button data-v="1">warmer</button><button data-v="2">much warmer</button>
-    </div>
     <a class="tlink" href="#run">Plan a run</a><a class="tlink" href="#trip">Plan a trip</a>
     <div class="recent" id="recent"></div>
   </div>
@@ -114,6 +108,15 @@ header{padding:18px 0 14px}
 @media(max-width:640px){.hgrid{grid-template-columns:1fr}.fig{max-height:300px;justify-self:center;width:62%}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.items li{padding:8px 10px;font-size:15px}
 #pref{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}#pref button{font-size:13px;padding:6px 2px;line-height:1.15}}
 </style>
+<div class="wrap ctrls mctrl">
+    <div class="seg" id="mode" role="group" aria-label="Activity">
+      <button data-v="run" aria-pressed="true">Running</button><button data-v="work" aria-pressed="false">Outdoors</button>
+    </div>
+    <span class="lbl">I run</span>
+    <div class="seg" id="pref" role="group" aria-label="Warmth">
+      <button data-v="-2">much colder</button><button data-v="-1">colder</button><button data-v="0">average</button><button data-v="1">warmer</button><button data-v="2">much warmer</button>
+    </div>
+</div>
 <section class="hero" id="hero">
   <div class="wrap">
     <div class="hgrid" id="hgrid">
@@ -157,10 +160,10 @@ header{padding:18px 0 14px}
   <h2>Temperature &amp; layers</h2>
   <p class="sub" id="gsub">When it peaks and dips, and when to add or shed a layer (6 am–10 pm).</p>
   <div class="card"><div class="fig2"><svg id="chart" aria-label="Hourly temperature and real-feel chart"></svg></div>
-    <div class="legend"><span><i></i>Temperature</span><span><i class="d"></i>Real feel</span><span><i class="n"></i>Night</span><span>Tap the chart to pick an hour</span></div></div>
+    <div class="legend"><span><i></i>Temperature</span><span><i class="d"></i>Real feel</span><span><i class="n"></i>Night</span><span>Tap to pick an hour</span></div></div>
   <div class="plan" id="plan"></div>
 </section>
-<footer class="wrap foot"><p class="note">Forecast from Open-Meteo. °F, mph. Real feel accounts for wind and humidity; “dress for” is real feel adjusted by your warmth setting.</p><a class="flink" href="#wardrobe">Edit my wardrobe</a></footer>
+<footer class="wrap foot"><p class="note">Forecast: Open-Meteo. Real feel includes wind and humidity. Dress for = real feel + your warmth setting.</p><a class="flink" href="#wardrobe">Edit my wardrobe</a></footer>
 </div>
 <style>
 .ward{padding-block:20px 60px}
@@ -186,8 +189,9 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 </style>
 <section class="wrap ward" id="vWard" hidden>
   <a class="back" href="#">‹ Back to forecast</a>
+  <div class="seg" id="wmode" role="group" aria-label="Wardrobe" style="margin-bottom:12px"><button data-v="run">Running</button><button data-v="work">Outdoors</button></div>
   <h2 id="wtitle">My running wardrobe</h2>
-  <p>An item is worn when the “dress for” temperature is in its range and its condition is met. Blank means no limit; per slot, conditional items win, then the first match. Saved in this browser.</p>
+  <p>Worn when “dress for” is in range and the condition matches. Blank = no limit.</p>
   <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · condition · from–to °F</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
   <div class="wbtns"><button class="btn pri" id="add">Add item</button><button class="btn" id="reset">Reset this list to defaults</button></div>
   <details><summary>Back up or move your wardrobe to another device</summary>
@@ -228,7 +232,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 <section class="wrap trip" id="vTrip" hidden>
   <a class="back" href="#">‹ Back to forecast</a>
   <h2>Trip packing list</h2>
-  <p class="sub">Pick a destination and dates within the next 16 days. Forecasts past about a week are rough, so rebuild the list a day or two before you leave.</p>
+  <p class="sub">Up to 16 days out. Rebuild a day or two before you leave.</p>
   <div class="card tform">
     <label class="fld wide">Destination<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="tq" type="search" autocomplete="off" placeholder="City, state"><div class="sugg" id="tsugg" role="listbox"></div></div></label>
     <label class="fld">Arrive<input type="date" id="tStart"></label>
@@ -263,7 +267,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 <section class="wrap rplan" id="vRun" hidden>
   <a class="back" href="#">‹ Back to forecast</a>
   <h2>Plan a run</h2>
-  <p class="sub">Everyday runs, races, marathons and ultras. What to wear from start to finish, plus fueling and hydration. Dates up to 16 days out.</p>
+  <p class="sub">Daily runs to ultras: what to wear, plus fuel and fluids. Up to 16 days out.</p>
   <div class="card tform">
     <label class="fld wide">Where<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="rq" type="search" autocomplete="off" placeholder="City, state"><div class="sugg" id="rsugg" role="listbox"></div></div></label>
     <label class="fld">Date<input type="date" id="rDate"></label>
@@ -358,10 +362,10 @@ const effT=(w,m=S.mode,x=0)=>Math.round(w.feel+(S.pref[m]||0)*5+x);
 const HEAT=[[110,'about 0–0.5%'],[120,'about 1–2%'],[130,'about 2–3%'],[140,'about 3–4.5%'],[150,'about 4.5–6%'],[160,'about 6–8%'],[170,'about 8–10%'],[180,'about 10–12%']];
 const aqiCat=a=>a<=50?['Good','#3a9d5d']:a<=100?['Moderate','#c9a227']:a<=150?['Unhealthy for sensitive groups','#e07b26']:a<=200?['Unhealthy','#d23b2c']:a<=300?['Very unhealthy','#8e3fa8']:['Hazardous','#7a1f2b'];
 function advice(w){const n=[],sum=Math.round(w.temp+w.dew);
-  if(S.mode==='run'&&sum>100){const b=HEAT.find(x=>sum<=x[0]);n.push(`<b>Heat:</b> temp + dew point = ${sum}. `+(b?`Expect to run ${b[1]} slower at the same effort.`:'Hard running isn’t recommended — go easy, go early, or go indoors.'))}
-  if(w.dew>=65)n.push('<b>Muggy:</b> sweat won’t evaporate well, so you’ll heat up faster than the temperature suggests. Drink more than usual.');
-  else if(w.dew>=60&&w.temp>=70)n.push('<b>Sticky:</b> humidity is starting to matter. Lighter, looser fabrics.');
-  if(w.aqi!=null&&w.aqi>100)n.push(`<b>Air quality:</b> ${aqiCat(w.aqi)[0].toLowerCase()} (AQI ${w.aqi}). `+(w.aqi>150?'Move hard efforts indoors or reschedule.':'Keep hard efforts shorter, especially if you’re sensitive.'));
+  if(S.mode==='run'&&sum>100){const b=HEAT.find(x=>sum<=x[0]);n.push(`<b>Heat ${sum}</b> (temp + dew pt): `+(b?`expect ${b[1].replace('about ','~')} slower.`:'too hot for hard running.'))}
+  if(w.dew>=65)n.push('<b>Muggy:</b> sweat won’t cool you well. Drink more.');
+  else if(w.dew>=60&&w.temp>=70)n.push('<b>Sticky:</b> wear light, loose layers.');
+  if(w.aqi!=null&&w.aqi>100)n.push(`<b>AQI ${w.aqi}</b> (${aqiCat(w.aqi)[0].toLowerCase()}): `+(w.aqi>150?'move hard efforts indoors.':'keep hard efforts short.'));
   return n}
 function badges(x){let b='';if(x.aqi!=null&&x.aqi>100)b+=`<span class="bd" style="background:${aqiCat(x.aqi)[1]}">AQI ${x.aqi}</span> `;
   const sum=Math.round(x.temp+x.dew);if(S.mode==='run'&&sum>=130)b+=`<span class="bd" style="background:#d2562c">heat ${sum}</span>`;else if(x.dew>=65)b+=`<span class="bd" style="background:#3a8fb7">muggy</span>`;return b?'<div>'+b+'</div>':''}
@@ -427,7 +431,7 @@ function icon(w){const c=w.code,d=w.day;
 const fmtH=t=>{const h=+t.slice(11,13);return(h%12||12)+(h<12?' am':' pm')};
 const dayName=t=>{const[y,m,d]=t.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long'})};
 function render(){
-  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
+  document.querySelectorAll('#mode button,#wmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
   document.querySelectorAll('#pref button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(S.pref[S.mode]||0)));
   document.querySelector('#pref').previousElementSibling.textContent=S.mode==='run'?'I run':'I feel';
   $('wtitle').textContent=S.mode==='run'?'My running wardrobe':'My outdoors wardrobe';
@@ -450,7 +454,7 @@ function render(){
     const ox=outfit(x),c=tcol(ox.eff);
     html+=`<button class="hr" data-i="${i}" aria-pressed="${i===S.sel}"><div class="bar" style="background:${rgb(c)}"></div><div class="in">${icon(x)}<div class="h">${i===0?'Now':fmtH(x.t)}${x.pop>=30?` · <span class="pp">${x.pop}%</span>`:''}</div><div class="tp">${Math.round(x.temp)}°</div><div class="fl">real feel ${Math.round(x.feel)}°</div><div class="fl">dress for ${ox.eff}°</div>${badges(x)}</div></button>`});
   $('strip').innerHTML=html;
-  $('gsub').textContent=S.mode==='run'?'When it peaks and dips, and how your kit changes by time of day, to help pick when to run (6 am–10 pm).':'When it peaks and dips, and when to add or shed a layer through the day and night (6 am–1 am).';
+  $('gsub').textContent=S.mode==='run'?'Highs, lows, and how your kit changes through the day.':'Highs, lows, and when to add or shed layers (6 am–1 am).';
   drawChart();renderPlan();
   renderWard(o);
 }
@@ -478,6 +482,7 @@ $('loc').onclick=()=>{if(!navigator.geolocation){$('where').textContent='Locatio
     try{const j=await(await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude='+lat+'&longitude='+lon)).json();const nm=j.city||j.locality;if(nm)p={name:String(nm),st:String(j.principalSubdivisionCode||'').replace(/^US-/,''),lat,lon}}catch(e){}
     loadWx(p)},()=>{$('where').textContent='Couldn’t get your location. Allow location access for this site, or type a city.'},{timeout:12000,maximumAge:600000})};
 $('recent').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadWx(S.recent[+b.dataset.i])});
+$('wmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.v;save();render()}});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.v;save();render()}});
 $('pref').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.pref[S.mode]=+b.dataset.v;save();render()}});
 $('strip').addEventListener('click',e=>{const b=e.target.closest('.hr');if(b){S.sel=+b.dataset.i;render();window.scrollTo({top:$('hero').offsetTop-8,behavior:'smooth'})}});
@@ -611,12 +616,12 @@ function renderTrip(){
       const ch=[];for(let i=1;i<c.out.groups.length;i++){const a=c.out.groups[i-1].its,z=c.out.groups[i].its,ai=new Set(a.map(x=>x.id)),zi=new Set(z.map(x=>x.id)),off=a.filter(x=>!zi.has(x.id)),on=z.filter(x=>!ai.has(x.id));
         if(off.length||on.length)ch.push(`<li><b style="color:var(--ink)">${fmtH(c.out.groups[i].h)}</b> ${off.length?'<span class="off">take off '+off.map(x=>esc(x.name)).join(', ')+'</span>':''}${off.length&&on.length?'; ':''}${on.length?'<span class="on">put on '+on.map(x=>esc(x.name)).join(', ')+'</span>':''}</li>`)}
       if(ch.length)b+=`<div class="chg2"><b>Through the day</b><ul>${ch.join('')}</ul></div>`;
-      b+=`</div></div><div class="note" style="margin-top:6px">Figure shows the coldest point, ${fmtH(c.out.coldH)}.</div></div>`}
+      b+=`</div></div><div class="note" style="margin-top:6px">Figure: coldest hour (${fmtH(c.out.coldH)})</div></div>`}
     return b+'</div></div>'}).join('')+`</div>`;
   const sec=(t,k)=>L.lines[k].length?`<div class="card"><h3>${t}</h3>${L.lines[k].map(x=>{const id=k+':'+x.name;return`<label class="pi"><input type="checkbox" data-k="${esc(id)}"${TR.checked[id]?' checked':''}><span class="q">${x.q} ×</span><span>${esc(x.name)}<small>${x.ds.length===L.cards.length?'every day':x.ds.map(d=>shortD(d).split(',')[0]).join(', ')}</small></span></label>`}).join('')}</div>`:'';
   h+=`<div class="hhead" style="margin-top:6px"><h2 style="font-size:20px;margin:0">Pack for ${esc(L.place)}</h2><button class="btn" id="tCopy" type="button">Copy list</button></div>`;
   if(L.cut)h+='<p class="tmsg">The last days of your trip are past the 16-day forecast, so they aren’t included yet.</p>';
-  h+=`<div class="pack">${sec('Running','run')}${sec('Outdoors','work')}${sec('For both','both')}</div><p class="note" style="margin-top:12px">Base tops and socks are one per day used, running bottoms one per run, shirts and pants one per two days, fleeces one per three, and boots, jackets and accessories one each.</p>`;
+  h+=`<div class="pack">${sec('Running','run')}${sec('Outdoors','work')}${sec('For both','both')}</div><p class="note" style="margin-top:12px">Base tops &amp; socks: 1/day · shirts &amp; pants: 1 per 2 days · fleece: 1 per 3 · jackets, boots, accessories: 1 each</p>`;
   $('tRes').innerHTML=h;
 }
 $('tGo').onclick=buildTrip;
@@ -685,44 +690,45 @@ function renderRun(ws,dur,st,en,cut){
   const na=H<1.5?0:(hot||muggy)?'500–1,000':'300–600',kg=(a,b)=>wt?` (${Math.round(a*wt)}–${Math.round(b*wt)} g for you)`:'';
   const col=tcol(Math.round(effs.reduce((a,b)=>a+b)/effs.length));document.documentElement.style.setProperty('--t',rgb(col));document.documentElement.style.setProperty('--on',lum(col)>.42?'#16181c':'#fff');
   const card=(t,o,note)=>`<div class="card"><h3>${t}</h3><div class="ofit"><div class="tfig" style="background:${rgb(tcol(o.eff))}"><svg viewBox="0 0 200 330" aria-hidden="true">${figure(o)}</svg></div><ul>${items(o).map(i=>`<li>${esc(i.name)}</li>`).join('')}</ul></div>${note||''}</div>`;
-  let h=`<div class="card rsum"><div class="big">${(+RP.dist).toFixed(RP.dist%1?1:0)} ${RP.unit} · ${hmm(dur)}</div><span>${shortD(RP.date)}, <b>${clock(st)} → ${clock(en)}</b></span><span>${esc(placeName(RP.place))}</span><span>Temp <b>${Math.round(Math.min(...ws.map(w=>w.temp)))}–${Math.round(Math.max(...ws.map(w=>w.temp)))}°</b></span><span>Dress for <b>${Math.min(...effs)}–${maxEff}°</b></span>${hp>=1?`<span>Heat-adjusted finish <b>${hmm(adj)}</b> (about ${hp.toFixed(1)}% slower)</span>`:''}</div>`;
+  let h=`<div class="card rsum"><div class="big">${(+RP.dist).toFixed(RP.dist%1?1:0)} ${RP.unit} · ${hmm(dur)}</div><span>${shortD(RP.date)}, <b>${clock(st)} → ${clock(en)}</b></span><span>${esc(placeName(RP.place))}</span><span>Temp <b>${Math.round(Math.min(...ws.map(w=>w.temp)))}–${Math.round(Math.max(...ws.map(w=>w.temp)))}°</b></span><span>Dress for <b>${Math.min(...effs)}–${maxEff}°</b></span>${hp>=1?`<span>In this heat <b>~${hmm(adj)}</b> (+${Math.round(hp)}%)</span>`:''}</div>`;
   if(cut)h+='<p class="tmsg">Part of this run is past the 16-day forecast, so the last hours aren’t included.</p>';
   h+='<div class="rgrid">';
-  h+=card('At the start · dress for '+o0.eff+'°',o0,shed.length?`<div class="rnote"><b>Peel-off layer:</b> ${shed.map(i=>esc(i.name)).join(', ')}. You won’t need it by ${clock(st+Math.max(0,(iw)*60-(st%60)))}${race?'. For a race, use a throwaway top or a trash bag in the corral instead.':', so wear something you can tie on or stash.'}</div>`:'');
+  h+=card('At the start · dress for '+o0.eff+'°',o0,shed.length?`<div class="rnote"><b>Peel off</b> ${shed.map(i=>esc(i.name)).join(', ')} by ${clock(st+Math.max(0,iw*60-(st%60)))}. ${race?'Race: use a throwaway top.':'Tie it on or stash it.'}</div>`:'');
   if(ws.length>1&&[...iW].join()!==[...i0].join())h+=card((iw===ws.length-1?'At the finish':'Warmest point, '+fmtH(ws[iw].t))+' · dress for '+oW.eff+'°',oW);
   else if(ws.length>1&&[...id(oE)].join()!==[...i0].join())h+=card('At the finish · dress for '+oE.eff+'°',oE);
   h+='</div>';
-  if(oTop&&addTop.length)h+=`<div class="rnote" style="margin-top:12px"><b>Up high:</b> about ${Math.round(drop)}° colder ${climb.toLocaleString()} ft above the start. Carry ${addTop.map(i=>esc(i.name)).join(', ')}.</div>`;
+  if(oTop&&addTop.length)h+=`<div class="rnote" style="margin-top:12px"><b>Up top:</b> ~${Math.round(drop)}° colder at +${climb.toLocaleString()} ft. Carry ${addTop.map(i=>esc(i.name)).join(', ')}.</div>`;
   // conditions table
-  h+=`<div class="card rfull"><h3>Conditions during your run</h3><div class="scroll"><table class="hrs"><thead><tr><th>Hour</th><th>Temp</th><th>Real feel</th><th>Dew pt</th><th>Rain</th><th>Wind</th>${aqiMax?'<th>AQI</th>':''}</tr></thead><tbody>${ws.map(w=>`<tr><td>${fmtH(w.t)}${w.day?'':' · dark'}</td><td>${Math.round(w.temp)}°</td><td>${Math.round(w.feel)}°</td><td>${Math.round(w.dew)}°</td><td>${w.pop}%</td><td>${Math.round(w.wind)} mph</td>${aqiMax?`<td>${w.aqi??'–'}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
+  h+=`<div class="card rfull"><h3>Conditions during your run</h3><div class="scroll"><table class="hrs"><thead><tr><th>Hour</th><th>Temp</th><th>Feel</th><th>Dew</th><th>Rain</th><th>Wind</th>${aqiMax?'<th>AQI</th>':''}</tr></thead><tbody>${ws.map(w=>`<tr><td>${fmtH(w.t)}${w.day?'':' · dark'}</td><td>${Math.round(w.temp)}°</td><td>${Math.round(w.feel)}°</td><td>${Math.round(w.dew)}°</td><td>${w.pop}%</td><td>${Math.round(w.wind)} mph</td>${aqiMax?`<td>${w.aqi??'–'}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
   // fueling card
+  const kgs=(a,b)=>wt?` (${Math.round(a*wt)}–${Math.round(b*wt)} g)`:'';
   h+=`<div class="card rfull"><h3>Fueling &amp; hydration</h3><div class="fuel">
-    <div><b>${carb?carb+' g':'None'}</b><small>${carb?'carbs per hour, from about 45 min in':'carbs needed under an hour'}</small></div>
-    ${carb?`<div><b>${gels}</b><small>gels at ~25 g each (${carbTot} g total)${ultra?', or mix in real food':''}</small></div>`:''}
-    <div><b>${ml?oz(ml)+' oz':'Optional'}</b><small>${ml?'fluid per hour ('+ml+' ml) · about '+oz(fl)+' oz total':'water under 45 min unless it’s hot'}</small></div>
-    ${na?`<div><b>${na} mg</b><small>sodium per hour${hot||muggy?', higher end in this heat':''}</small></div>`:''}</div>
+    <div><b>${carb?carb+' g':'None'}</b><small>${carb?'carbs/hr from ~45 min':'carbs needed'}</small></div>
+    ${carb?`<div><b>${gels} gels</b><small>~25 g each · ${carbTot} g total</small></div>`:''}
+    <div><b>${ml?oz(ml)+' oz':'Optional'}</b><small>${ml?'fluid/hr · ~'+oz(fl)+' oz total':'water'}</small></div>
+    ${na?`<div><b>${na} mg</b><small>sodium/hr</small></div>`:''}</div>
     <h4>Before</h4><ul>
-    <li>Eat a carb-focused meal 2–4 hours before: about 1–4 g of carbs per kg of body weight${kg(1,4)}, more for longer or harder runs.</li>
-    ${(race&&H>=1.5)||ultra?`<li>For the 1½–2 days before, carb-load at about 8–12 g per kg per day${kg(8,12)}.</li>`:''}
-    ${race&&H>=1?`<li>If you use caffeine and have tried it in training, about 3 mg per kg${wt?' ('+Math.round(3*wt)+' mg)':''} roughly an hour before.</li>`:''}
-    <li>Drink about 16–20 oz of fluid 2–4 hours before, then sip to thirst.</li></ul>
+    <li>Carb-heavy meal 2–4 h before: 1–4 g/kg${kgs(1,4)}.</li>
+    ${(race&&H>=1.5)||ultra?`<li>Carb-load 1½–2 days before: 8–12 g/kg/day${kgs(8,12)}.</li>`:''}
+    ${race&&H>=1?`<li>Caffeine, if tested: 3 mg/kg${wt?' ('+Math.round(3*wt)+' mg)':''}, ~1 h before.</li>`:''}
+    <li>16–20 oz fluid 2–4 h before, then sip to thirst.</li></ul>
     <h4>During</h4><ul>
-    ${carb?`<li>Take ${carb>=60?'a gel every 20–25 min':'a gel every 30–45 min'} starting around 45 minutes in, with water.${carb>=75?' Rates above 60 g/hr work best with gels made of mixed glucose and fructose, and with gut training in practice.':''}</li>`:'<li>No fuel needed for a run this short.</li>'}
-    ${ml?`<li>Drink to thirst, aiming near ${oz(ml)} oz per hour. Don’t gain weight during the run; overdrinking is risky too.</li>`:''}
-    ${na?'<li>Get sodium from electrolyte drink, tabs or salty food, especially if you finish runs salty or crampy.</li>':''}
-    ${ultra?'<li>For ultras, mix gels with real food (about 200–300 kcal per hour total), and plan what you’ll take at each aid station or drop bag.</li>':''}</ul>
-    <h4>After</h4><ul><li>Within about an hour, eat carbs plus 20–40 g of protein.</li><li>Weigh yourself before and after. Drink about 20–24 oz for each pound lost, which also tells you your sweat rate for next time.</li></ul>
-    <p class="note" style="margin-top:10px">General sports-nutrition ranges, not medical advice. Try race-day fueling in training first.</p></div>`;
+    ${carb?`<li>Gel every ${carb>=60?'20–25':'30–45'} min from ~45 min.</li>${carb>=75?'<li>Above 60 g/hr: glucose + fructose gels, practiced in training.</li>':''}`:'<li>No fuel needed.</li>'}
+    ${ml?`<li>Drink to thirst, ~${oz(ml)} oz/hr. Don’t overdrink.</li>`:''}
+    ${na?'<li>Sodium from drink mix, tabs or salty food.</li>':''}
+    ${ultra?'<li>Add real food: 200–300 kcal/hr total. Plan aid stations.</li>':''}</ul>
+    <h4>After</h4><ul><li>Within 1 h: carbs + 20–40 g protein.</li><li>Weigh before and after; drink 20–24 oz per lb lost.</li></ul>
+    <p class="note" style="margin-top:10px">General ranges, not medical advice. Test in training.</p></div>`;
   // bring list
   const bring=[...new Set([...items(o0),...items(oW),...(oTop?items(oTop):[])].map(i=>i.name))];
-  if(gels)bring.push(gels+' gels'+(ultra?' or equivalent food':''));
-  if(fl>=500)bring.push(H>=2.5||ultra?'Hydration vest or bottles ('+oz(fl)+' oz over the run, refill as needed)':'Handheld or soft flask');
+  if(gels)bring.push(gels+' gels'+(ultra?' or food':''));
+  if(fl>=500)bring.push(H>=2.5||ultra?'Hydration vest ('+oz(fl)+' oz total; refill)':'Handheld or soft flask');
   if(na)bring.push('Electrolyte tabs or drink mix');
   if(dark)bring.push('Headlamp and something reflective');
   if(H>=1.5||muggy)bring.push('Anti-chafe balm');
   if(wet&&!bring.some(b=>/rain|shell/i.test(b)))bring.push('Rain shell');
-  if(ultra)bring.push('Drop bag: dry socks, extra layer, more fuel');
-  h+=`<div class="card rfull"><h3>Bring</h3><ul>${[...new Set(bring)].map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${aqiMax>100?`<div class="rnote"><b>Air quality:</b> AQI up to ${aqiMax} (${aqiCat(aqiMax)[0].toLowerCase()}). Consider an easier effort.</div>`:''}${maxSum>100?`<div class="rnote"><b>Heat:</b> temp + dew point reaches ${maxSum}. ${maxSum>180?'Hard running isn’t recommended; go easy, go early, or move it.':'Slow down early, and pour water on yourself at aid stations.'}</div>`:''}</div>`;
+  if(ultra)bring.push('Drop bag: socks, layer, fuel');
+  h+=`<div class="card rfull"><h3>Bring</h3><ul>${[...new Set(bring)].map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${aqiMax>100?`<div class="rnote"><b>AQI ${aqiMax}:</b> consider an easier effort.</div>`:''}${maxSum>100?`<div class="rnote"><b>Heat ${maxSum}</b> (temp + dew pt): ${maxSum>180?'too hot for hard running.':'start slow, douse with water.'}</div>`:''}</div>`;
   $('rRes').innerHTML=h;
 }
 
