@@ -246,28 +246,28 @@ const CONDS={'':'Any weather',sun:'Sunny daytime',uv:'UV 3+',wet:'Rain or snow',
 const N=null;
 const DEF={
 run:[
- ['head','Running cap','#2b2f36',55,N,'sun'],['head','Running cap','#2b2f36',33,N,'wet'],['head','Ear-warmer headband','#3a3f4a',28,40,''],['head','Beanie','#3a3f4a',N,28,''],
+ ['head','Cap','#2b2f36',55,N,'sun'],['head','Cap','#2b2f36',33,N,'wet'],['head','Headband / ear warmer','#3a3f4a',28,40,''],['head','Beanie','#3a3f4a',N,28,''],
  ['neck','Neck gaiter','#5b6270',N,22,''],
  ['base','Singlet','#f0f3f7',68,N,''],['base','Short-sleeve tech tee','#4f86c6',52,68,''],['base','Long-sleeve tech shirt','#4f86c6',38,52,''],['base','Thermal long-sleeve','#7a5fb0',N,38,''],
- ['outer','Rain shell','#f2c230',33,62,'wet'],['outer','Wind vest','#e2564c',38,55,'wind'],['outer','Light running jacket','#e2564c',22,38,''],['outer','Insulated running jacket','#c0392b',N,22,''],
- ['bottom','Split shorts','#22262d',50,N,''],['bottom','Running shorts','#22262d',40,50,''],['bottom','Running tights','#22262d',20,40,''],['bottom','Thermal tights','#1a1d22',N,20,''],
- ['hands','Light gloves','#3a3f4a',26,42,''],['hands','Mittens','#3a3f4a',N,26,''],
- ['feet','Thin running socks','#e9ecef',40,N,''],['feet','Wool running socks','#9aa3ae',N,40,''],
- ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Reflective vest + light','#c8f031',N,N,'dark'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Anti-chafe balm','#b8c2cc',N,N,'muggy'],['extra','Trail spikes for traction','#777',N,N,'snow']],
+ ['outer','Rain shell','#f2c230',33,62,'wet'],['outer','Light wind jacket','#e2564c',38,50,'wind'],['outer','Light wind jacket','#e2564c',25,38,''],['outer','Insulated softshell jacket','#c0392b',N,25,''],
+ ['bottom','Split shorts','#22262d',55,N,''],['bottom','5–7" shorts','#2b3a55',45,55,''],['bottom','Half tights','#22262d',35,45,''],['bottom','Full-length tights','#22262d',20,35,''],['bottom','Fleece-lined tights','#1a1d22',N,20,''],
+ ['hands','Running gloves','#3a3f4a',N,42,''],
+ ['feet','Running socks','#e9ecef',N,N,''],
+ ['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Water / electrolytes','#3aa0d8',N,N,'hot'],['extra','Anti-chafe balm','#b8c2cc',N,N,'muggy']],
 work:[
  ['head','Ball cap','#2b2f36',55,N,'sun'],['head','Beanie','#5b4636',N,40,''],
  ['neck','Neck gaiter','#5b6270',N,25,''],
- ['base','T-shirt','#8a9bb0',45,N,''],['base','Thermal base layer','#7a5fb0',N,45,''],
- ['shirt','Long-sleeve flannel','#b5473a',N,68,''],
- ['mid','Hoodie or fleece','#6b7a8f',N,56,''],
- ['outer','Rain jacket','#f2c230',33,72,'wet'],['outer','Light jacket','#4a6b8a',46,62,'wind'],['outer','Chore jacket','#a8743a',35,46,''],['outer','Insulated jacket','#3e4a3d',N,35,''],
- ['bottom','Shorts','#6d6250',78,N,''],['bottom','Pants','#6d6250',36,78,''],['bottom','Lined pants','#4f473a',N,36,''],
- ['hands','Gloves','#c9a86a',36,N,''],['hands','Insulated gloves','#3a3f4a',N,36,''],
- ['feet','Waterproof boots','#5b4636',N,N,'wet'],['feet','Boots + wool socks','#7a5a3c',N,45,''],['feet','Boots','#7a5a3c',45,N,''],
- ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Headlamp or hi-vis','#c8f031',N,N,'dark'],['extra','Extra water','#3aa0d8',N,N,'hot'],['extra','Hand warmers','#e2564c',N,25,'']]};
+ ['base','T-shirt','#8a9bb0',45,N,''],['base','Thermal base layer top','#7a5fb0',N,45,''],
+ ['shirt','Long-sleeve shirt / flannel','#b5473a',N,68,''],
+ ['mid','Hoodie or fleece','#6b7a8f',N,58,''],
+ ['outer','North Face snow jacket','#1f2d44',N,40,'snow'],['outer','Rain jacket','#f2c230',33,72,'wet'],['outer',"Arc'teryx Atom",'#3d6b5a',30,45,''],['outer','Insulated puffer jacket','#2c2f36',15,30,''],['outer','North Face snow jacket','#1f2d44',N,15,''],
+ ['bottom','Shorts','#6d6250',75,N,''],['bottom','Work pants / jeans','#3f5170',35,75,''],['bottom','Lined pants / base-layer leggings','#4f473a',N,35,''],
+ ['hands','Work gloves','#c9a86a',35,N,''],['hands','Insulated gloves','#3a3f4a',N,35,''],
+ ['feet','Insulated boots','#4a3a2c',N,40,'snow'],['feet','Gore-Tex shoes','#556070',33,N,'wet'],['feet','Insulated boots','#4a3a2c',N,30,''],['feet','Non-insulated boots','#7a5a3c',30,60,''],['feet','Sneakers','#d9dde3',60,N,''],
+ ['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Extra water','#3aa0d8',N,N,'hot']]};
 const mk=m=>DEF[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]}));
 const ls={get(k,d){try{const v=localStorage.getItem('dfi_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dfi_'+k,JSON.stringify(v))}catch(e){}}};
-const S={mode:ls.get('mode','run'),pref:ls.get('pref',{run:1,work:0}),ward:ls.get('ward',null)||{run:mk('run'),work:mk('work')},recent:ls.get('recent',[]),place:ls.get('place',null),wx:null,idx:0,sel:0};
+const S={mode:ls.get('mode','run'),pref:ls.get('pref',{run:1,work:0}),ward:(()=>{const WV=2,old=ls.get('ward',null);if(old&&ls.get('wv',1)>=WV)return old;if(old)ls.set('ward_backup',old);ls.set('wv',WV);const w={run:mk('run'),work:mk('work')};ls.set('ward',w);return w})(),recent:ls.get('recent',[]),place:ls.get('place',null),wx:null,idx:0,sel:0};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{ls.set('ward',S.ward);ls.set('mode',S.mode);ls.set('pref',S.pref)};
