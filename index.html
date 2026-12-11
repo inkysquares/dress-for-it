@@ -91,7 +91,7 @@ header{padding:18px 0 14px}
 
 <style>
 .hero{background:var(--t);color:var(--on);transition:background .6s,color .6s}
-.hgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:'fig info' 'fig items';grid-template-rows:auto 1fr;column-gap:clamp(16px,4vw,48px);padding:clamp(20px,3vw,36px) 0}.info{grid-area:info}.hgrid .fig{grid-area:fig;align-self:center;margin-bottom:24px}.hgrid .items{grid-area:items;align-self:start}
+.hgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:'fig info' 'fig items';grid-template-rows:auto 1fr;column-gap:clamp(16px,4vw,48px);padding:clamp(20px,3vw,36px) 0}.info{grid-area:info}.hgrid .fig{grid-area:fig;align-self:center;margin-bottom:50px}.hgrid .items{grid-area:items;align-self:start}
 .fig{position:relative;aspect-ratio:200/330;max-height:440px;width:100%}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .where{font-size:15px;opacity:.85}
@@ -105,12 +105,12 @@ header{padding:18px 0 14px}
 .items li{display:flex;gap:10px;align-items:center;background:#ffffff1f;border-radius:12px;padding:9px 12px}
 .items .sw{width:16px;height:16px;border-radius:5px;flex:none;box-shadow:0 0 0 2px #ffffff80}
 .items small{display:block;opacity:.75;font-size:13px;line-height:1.2}
-@media(max-width:640px){.hgrid{grid-template-columns:1fr;grid-template-areas:'info' 'fig' 'items';grid-template-rows:auto}.hgrid .fig{max-height:300px;justify-self:center;width:62%;margin:4px 0 32px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.items li{padding:8px 10px;font-size:15px}
+@media(max-width:640px){.hgrid{grid-template-columns:1fr;grid-template-areas:'info' 'fig' 'items';grid-template-rows:auto}.hgrid .fig{max-height:300px;justify-self:center;width:62%;margin:4px 0 56px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.items li{padding:8px 10px;font-size:15px}
 #pref{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}#pref button{font-size:13px;padding:6px 2px;line-height:1.15}}
 </style>
 <div class="wrap ctrls mctrl">
     <div class="seg" id="mode" role="group" aria-label="Activity">
-      <button data-v="run" aria-pressed="true">Running</button><button data-v="work" aria-pressed="false">Outdoors</button>
+      <button data-v="work">Outdoors</button><button data-v="run">Running</button>
     </div>
     <span class="lbl">I run</span>
     <div class="seg" id="pref" role="group" aria-label="Warmth">
@@ -181,7 +181,7 @@ header{padding:18px 0 14px}
 .radd{justify-self:start;border:0;background:none;color:var(--ink);font-weight:500;font-size:14px;padding:6px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
 .rng{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:14px}.nost{color:var(--mute);font-size:13px;padding:0 6px}
 .wprev{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:10px}.wprev p{margin:0;color:var(--mute);font-size:14px}
-.cust{position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;background:#ffffff33;color:inherit;font-size:13px;font-weight:500;padding:7px 11px;min-height:34px;backdrop-filter:blur(4px)}
+.cust{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;background:#ffffff33;color:inherit;font-size:13px;font-weight:500;padding:7px 11px;min-height:34px;backdrop-filter:blur(4px)}
 .cust:hover{background:#ffffff4d}
 #lookDlg{border:0;border-radius:20px;width:min(520px,calc(100% - 20px));max-height:85vh;padding:16px 18px 20px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
 #lookDlg::backdrop{background:#0008}
@@ -205,7 +205,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 </style>
 <section class="wrap ward" id="vWard" hidden>
   <a class="back" href="#">‹ Back to forecast</a>
-  <div class="seg" id="wmode" role="group" aria-label="Wardrobe" style="margin-bottom:12px"><button data-v="run">Running</button><button data-v="work">Outdoors</button></div>
+  <div class="seg" id="wmode" role="group" aria-label="Wardrobe" style="margin-bottom:12px"><button data-v="work">Outdoors</button><button data-v="run">Running</button></div>
   <h2 id="wtitle">My running wardrobe</h2>
   <div class="card wprev" id="wprev" hidden><div class="tfig"><svg id="wpfig" viewBox="0 0 200 330" aria-label="Preview"></svg></div><p id="wptx"></p></div>
   <details class="look" id="look"><summary>Customize figure</summary>
@@ -369,7 +369,7 @@ function normList(a){const out=[],by={};
 const mk=m=>normList((LOOK.body==='f'?DEF_F:DEF)[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]})));
 const ls={get(k,d){try{const v=localStorage.getItem('dfi_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dfi_'+k,JSON.stringify(v))}catch(e){}}};
 function migrate(){if(ls.get('wv',1)<3){for(const m of['run','work'])if(!S.ward[m].some(x=>/sunglass/i.test(x.name)))S.ward[m].push({id:m+'sg_'+Date.now(),slot:'extra',name:'Sunglasses',color:'#111111',min:null,max:null,when:'sun'});ls.set('wv',3)}S.ward={run:normList(S.ward.run),work:normList(S.ward.work)};ls.set('ward',S.ward)}
-const S={mode:ls.get('mode','run'),pref:ls.get('pref',{run:1,work:0}),ward:(()=>{const WV=2,old=ls.get('ward',null);if(old&&ls.get('wv',1)>=WV)return old;if(old)ls.set('ward_backup',old);ls.set('wv',WV);const w={run:mk('run'),work:mk('work')};ls.set('ward',w);return w})(),recent:ls.get('recent',[]),place:ls.get('place',null),wx:null,idx:0,sel:0};
+const S={mode:ls.get('mode','work'),pref:ls.get('pref',{run:1,work:0}),ward:(()=>{const WV=2,old=ls.get('ward',null);if(old&&ls.get('wv',1)>=WV)return old;if(old)ls.set('ward_backup',old);ls.set('wv',WV);const w={run:mk('run'),work:mk('work')};ls.set('ward',w);return w})(),recent:ls.get('recent',[]),place:ls.get('place',null),wx:null,idx:0,sel:0};
 migrate();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
