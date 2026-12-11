@@ -91,7 +91,7 @@ header{padding:18px 0 14px}
 
 <style>
 .hero{background:var(--t);color:var(--on);transition:background .6s,color .6s}
-.hgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;padding:clamp(20px,3vw,36px) 0}
+.hgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:'fig info' 'fig items';grid-template-rows:auto 1fr;column-gap:clamp(16px,4vw,48px);padding:clamp(20px,3vw,36px) 0}.info{grid-area:info}.hgrid .fig{grid-area:fig;align-self:center}.hgrid .items{grid-area:items;align-self:start}
 .fig{position:relative;aspect-ratio:200/330;max-height:440px;width:100%}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .where{font-size:15px;opacity:.85}
@@ -105,7 +105,7 @@ header{padding:18px 0 14px}
 .items li{display:flex;gap:10px;align-items:center;background:#ffffff1f;border-radius:12px;padding:9px 12px}
 .items .sw{width:16px;height:16px;border-radius:5px;flex:none;box-shadow:0 0 0 2px #ffffff80}
 .items small{display:block;opacity:.75;font-size:13px;line-height:1.2}
-@media(max-width:640px){.hgrid{grid-template-columns:1fr}.fig{max-height:300px;justify-self:center;width:62%}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.items li{padding:8px 10px;font-size:15px}
+@media(max-width:640px){.hgrid{grid-template-columns:1fr;grid-template-areas:'info' 'fig' 'items';grid-template-rows:auto}.hgrid .fig{max-height:300px;justify-self:center;width:62%;margin:4px 0 14px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.items li{padding:8px 10px;font-size:15px}
 #pref{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}#pref button{font-size:13px;padding:6px 2px;line-height:1.15}}
 </style>
 <div class="wrap ctrls mctrl">
@@ -120,15 +120,15 @@ header{padding:18px 0 14px}
 <section class="hero" id="hero">
   <div class="wrap">
     <div class="hgrid" id="hgrid">
-      <div class="fig"><svg id="fig" viewBox="0 0 200 330" role="img" aria-label="Outfit figure"></svg></div>
-      <div>
+      <div class="info">
         <div class="where" id="where">Loading forecast…</div>
         <div class="when" id="when">&nbsp;</div>
         <div class="stats" id="stats"></div>
         <div class="dress" id="dress"></div>
         <div class="adv" id="adv"></div>
-        <ul class="items" id="items"></ul>
       </div>
+      <div class="fig"><svg id="fig" viewBox="0 0 200 330" role="img" aria-label="Outfit figure"></svg></div>
+      <ul class="items" id="items"></ul>
     </div>
   </div>
 </section>
