@@ -207,10 +207,15 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 .chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
 .tform select{height:40px;padding:0 8px}
 .tdays{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-top:18px}
-.td{flex:0 0 min(78vw,250px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.td{flex:0 0 min(86vw,330px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .td .bar{height:6px}.td .in{padding:10px 12px}
 .td h4{margin:0;font-size:15px;font-weight:600}.td .hl{font-size:13px;color:var(--mute);margin-bottom:6px}
-.td .blk{font-size:13px;line-height:1.35;margin-top:8px}.td .blk b{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.td .top{display:flex;gap:10px;align-items:center;justify-content:flex-start;flex-wrap:nowrap}.td .top .ic{float:none;flex:none}
+.td .blk{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.td .blk>b{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.td .row{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;align-items:start}
+.tfig{border-radius:12px;aspect-ratio:200/330;overflow:hidden}.tfig svg{width:100%;height:100%;display:block}
+.td ul{margin:0;padding-left:18px;font-size:14px;line-height:1.4}.td li{margin:1px 0}
+.td .chg2{margin-top:8px;font-size:13px}.td .chg2 b{font-size:12px;color:var(--mute);font-weight:600}.td .chg2 li{margin:3px 0}
 .pack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:6px}
 .pack h3{margin:0 0 6px;font-size:16px;font-weight:600}
 .pi{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -404,7 +409,7 @@ function render(){
     const ox=outfit(x),c=tcol(ox.eff);
     html+=`<button class="hr" data-i="${i}" aria-pressed="${i===S.sel}"><div class="bar" style="background:${rgb(c)}"></div><div class="in">${icon(x)}<div class="h">${i===0?'Now':fmtH(x.t)}${x.pop>=30?` · <span class="pp">${x.pop}%</span>`:''}</div><div class="tp">${Math.round(x.temp)}°</div><div class="fl">real feel ${Math.round(x.feel)}°</div><div class="fl">dress for ${ox.eff}°</div>${badges(x)}</div></button>`});
   $('strip').innerHTML=html;
-  $('gsub').textContent=S.mode==='run'?'When it peaks and dips, and how your kit changes by time of day, to help pick when to run (6 am–10 pm).':'When it peaks and dips, and when to add or shed a layer through the day (6 am–10 pm).';
+  $('gsub').textContent=S.mode==='run'?'When it peaks and dips, and how your kit changes by time of day, to help pick when to run (6 am–10 pm).':'When it peaks and dips, and when to add or shed a layer through the day and night (6 am–1 am).';
   drawChart();renderPlan();
   renderWard(o);
 }
@@ -482,7 +487,8 @@ svgC.addEventListener('click',e=>{if(!CX)return;const r=svgC.getBoundingClientRe
 /* ---------- layer plan ---------- */
 function renderPlan(){
   const d=S.wx,days={};
-  d.forEach((x,k)=>{const h=+x.t.slice(11,13);if(h>=6&&h<=22)(days[x.t.slice(0,10)]??=[]).push(k)});
+  const END=S.mode==='work'?25:22;
+  d.forEach((x,k)=>{const h=+x.t.slice(11,13),dt=x.t.slice(0,10);if(h>=6&&h<=Math.min(END,23))(days[dt]??=[]).push(k);else if(h<6&&h<=END-24)(days[addD(dt,-1)]??=[]).push(k)});
   let html='';
   Object.entries(days).slice(0,2).forEach(([day,ks],di)=>{
     const groups=[];
@@ -507,14 +513,14 @@ const TR=Object.assign({place:null,start:'',end:'',run:true,runH:6,out:true,o1:8
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addD=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
 const shortD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
-const hOpt=(a,b,v)=>{let o='';for(let h=a;h<=b;h++)o+=`<option value="${h}"${h===v?' selected':''}>${(h%12||12)+(h<12?' am':' pm')}</option>`;return o};
+const hOpt=(a,b,v)=>{let o='';for(let h=a;h<=b;h++){const g=h%24;o+=`<option value="${h}"${h===v?' selected':''}>${(g%12||12)+(g<12?' am':' pm')}${h>=24?' (next day)':''}</option>`}return o};
 let tripInit=false;
 function initTrip(){
   const today=ymd(new Date()),max=addD(today,15);
   for(const id of['tStart','tEnd']){$(id).min=today;$(id).max=max}
   if(!TR.start||TR.start<today)TR.start=addD(today,1);if(!TR.end||TR.end<TR.start)TR.end=TR.start>max?max:addD(TR.start,3)>max?max:addD(TR.start,3);
   $('tStart').value=TR.start;$('tEnd').value=TR.end;$('tRun').checked=TR.run;$('tOut').checked=TR.out;
-  $('tRunH').innerHTML=hOpt(4,21,TR.runH);$('tO1').innerHTML=hOpt(5,20,TR.o1);$('tO2').innerHTML=hOpt(6,22,TR.o2);
+  $('tRunH').innerHTML=hOpt(4,21,TR.runH);$('tO1').innerHTML=hOpt(5,20,TR.o1);$('tO2').innerHTML=hOpt(6,26,TR.o2);
   if(TR.place&&!$('tq').value)$('tq').value=placeName(TR.place);
   if(!tripInit){tripInit=true;attachSearch($('tq'),$('tsugg'),p=>{if(!p){$('tRes').innerHTML='<p class="tmsg">No US city found for that name.</p>';return}TR.place=p;$('tq').value=placeName(p);$('tq').blur();ls.set('trip',TR)})}
 }
@@ -530,16 +536,17 @@ async function buildTrip(){
   if(TR.o2<=TR.o1)TR.o2=TR.o1+1;
   TR.checked={};ls.set('trip',TR);out.innerHTML='<p class="tmsg">Building your list…</p>';
   try{
-    const j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+TR.place.lat+'&longitude='+TR.place.lon+'&hourly='+HV+'&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&start_date='+st+'&end_date='+end)).json();
-    const all=rows(j.hourly,0,j.hourly.time.length,null),days={};all.forEach(x=>(days[x.t.slice(0,10)]??=[]).push(x));
+    const j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+TR.place.lat+'&longitude='+TR.place.lon+'&hourly='+HV+'&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&start_date='+st+'&end_date='+(addD(end,1)>max?max:addD(end,1)))).json();
+    const all=rows(j.hourly,0,j.hourly.time.length,null),days={};all.forEach(x=>{if(x.t.slice(0,10)<=end)(days[x.t.slice(0,10)]??=[]).push(x)});
+    const slim=o=>({pick:o.pick,extras:o.extras,eff:o.eff,c:{wet:o.c.wet}});
     const use={run:{},work:{}},cards=[];
     const tally=(m,items,day)=>items.forEach(it=>{const u=use[m][it.id]??={it,days:[]};if(!u.days.includes(day))u.days.push(day)});
     for(const[day,hs]of Object.entries(days)){
       const at=h=>hs.find(x=>+x.t.slice(11,13)===h),temps=hs.map(x=>x.temp),c={day,hi:Math.round(Math.max(...temps)),lo:Math.round(Math.min(...temps)),pop:Math.max(...hs.map(x=>x.pop)),code:Math.max(...hs.filter(x=>x.day).map(x=>x.code).concat(0))};
-      if(TR.run){const w=at(TR.runH);if(w){const o=outfit(w,'run'),its=[...Object.keys(SLOTS).filter(k=>k!=='extra'&&o.pick[k]).map(k=>o.pick[k]),...o.extras];tally('run',its,day);c.run={eff:o.eff,its,w}}}
-      if(TR.out){const win=hs.filter(x=>{const h=+x.t.slice(11,13);return h>=TR.o1&&h<=TR.o2});if(win.length){const seen=new Map(),groups=[];let prev=null;
+      if(TR.run){const w=at(TR.runH);if(w){const o=outfit(w,'run'),its=[...Object.keys(SLOTS).filter(k=>k!=='extra'&&o.pick[k]).map(k=>o.pick[k]),...o.extras];tally('run',its,day);c.run={eff:o.eff,its,w,fig:slim(o)}}}
+      if(TR.out){const pd=n=>String(n).padStart(2,'0'),sT=day+'T'+pd(TR.o1)+':00',eT=(TR.o2<24?day:addD(day,1))+'T'+pd(TR.o2%24)+':00',win=all.filter(x=>x.t>=sT&&x.t<=eT);if(win.length){const seen=new Map(),groups=[];let prev=null;
         for(const w of win){const o=outfit(w,'work'),its=[...Object.keys(SLOTS).filter(k=>k!=='extra'&&o.pick[k]).map(k=>o.pick[k]),...o.extras];its.forEach(it=>seen.set(it.id,it));const sig=its.map(x=>x.id).join();if(sig!==prev){groups.push({h:w.t,its});prev=sig}}
-        const effs=win.map(w=>effT(w,'work'));tally('work',[...seen.values()],day);c.out={lo:Math.min(...effs),hi:Math.max(...effs),its:[...seen.values()],groups}}}
+        const effs=win.map(w=>effT(w,'work')),cold=win[effs.indexOf(Math.min(...effs))];tally('work',[...seen.values()],day);c.out={lo:Math.min(...effs),hi:Math.max(...effs),its:[...seen.values()],groups,fig:slim(outfit(cold,'work')),coldH:cold.t}}}
       cards.push(c)}
     // packing
     const lines={run:[],work:[],both:[]},byName={};
@@ -553,13 +560,17 @@ async function buildTrip(){
 function renderTrip(){
   const L=TR.last;if(!L){$('tRes').innerHTML='';return}
   const nm=its=>its.map(x=>esc(x.name)).join(', ');
+  const ul=its=>'<ul>'+its.map(x=>`<li>${esc(x.name)}</li>`).join('')+'</ul>';
+  const fig=f=>{const c=tcol(f.eff);return`<div class="tfig" style="background:${rgb(c)}"><svg viewBox="0 0 200 330" aria-hidden="true">${figure(f)}</svg></div>`};
   let h=`<div class="tdays">`+L.cards.map(c=>{const col=rgb(tcol((c.hi+c.lo)/2));
-    let b=`<div class="td"><div class="bar" style="background:${col}"></div><div class="in"><h4>${shortD(c.day)}</h4><div class="hl">${c.hi}° / ${c.lo}° · ${wdesc(c.code)}${c.pop>=30?' · rain '+c.pop+'%':''}</div>`;
-    if(c.run)b+=`<div class="blk"><b>Run ${fmtH(c.run.w.t)} · dress for ${c.run.eff}°</b>${nm(c.run.its)}</div>`;
-    if(c.out){b+=`<div class="blk"><b>Outdoors · dress for ${c.out.lo===c.out.hi?c.out.lo:c.out.lo+'–'+c.out.hi}°</b>Start in ${nm(c.out.groups[0].its.filter(x=>x.slot!=='extra'))}`;
-      for(let i=1;i<c.out.groups.length;i++){const a=c.out.groups[i-1].its,z=c.out.groups[i].its,ai=new Set(a.map(x=>x.id)),zi=new Set(z.map(x=>x.id)),off=a.filter(x=>!zi.has(x.id)&&x.slot!=='extra'),on=z.filter(x=>!ai.has(x.id)&&x.slot!=='extra');
-        if(off.length||on.length)b+=`<br>${fmtH(c.out.groups[i].h)}: ${off.length?'<span class="off">off '+nm(off)+'</span>':''}${off.length&&on.length?' · ':''}${on.length?'<span class="on">on '+nm(on)+'</span>':''}`}
-      b+='</div>'}
+    let b=`<div class="td"><div class="bar" style="background:${col}"></div><div class="in"><div class="top">${icon({code:c.code,day:true}).replace('width="24" height="24"','width="38" height="38"')}<div><h4>${shortD(c.day)}</h4><div class="hl">${c.hi}° / ${c.lo}° · ${wdesc(c.code)}${c.pop>=30?' · rain '+c.pop+'%':''}</div></div></div>`;
+    if(c.run)b+=`<div class="blk"><b>Run at ${fmtH(c.run.w.t)} · dress for ${c.run.eff}°</b><div class="row">${fig(c.run.fig)}${ul(c.run.its)}</div></div>`;
+    if(c.out){const base=c.out.groups[0].its;
+      b+=`<div class="blk"><b>Outdoors · dress for ${c.out.lo===c.out.hi?c.out.lo:c.out.lo+'–'+c.out.hi}°</b><div class="row">${fig(c.out.fig)}<div>${ul(base)}`;
+      const ch=[];for(let i=1;i<c.out.groups.length;i++){const a=c.out.groups[i-1].its,z=c.out.groups[i].its,ai=new Set(a.map(x=>x.id)),zi=new Set(z.map(x=>x.id)),off=a.filter(x=>!zi.has(x.id)),on=z.filter(x=>!ai.has(x.id));
+        if(off.length||on.length)ch.push(`<li><b style="color:var(--ink)">${fmtH(c.out.groups[i].h)}</b> ${off.length?'<span class="off">take off '+off.map(x=>esc(x.name)).join(', ')+'</span>':''}${off.length&&on.length?'; ':''}${on.length?'<span class="on">put on '+on.map(x=>esc(x.name)).join(', ')+'</span>':''}</li>`)}
+      if(ch.length)b+=`<div class="chg2"><b>Through the day</b><ul>${ch.join('')}</ul></div>`;
+      b+=`</div></div><div class="note" style="margin-top:6px">Figure shows the coldest point, ${fmtH(c.out.coldH)}.</div></div>`}
     return b+'</div></div>'}).join('')+`</div>`;
   const sec=(t,k)=>L.lines[k].length?`<div class="card"><h3>${t}</h3>${L.lines[k].map(x=>{const id=k+':'+x.name;return`<label class="pi"><input type="checkbox" data-k="${esc(id)}"${TR.checked[id]?' checked':''}><span class="q">${x.q} ×</span><span>${esc(x.name)}<small>${x.ds.length===L.cards.length?'every day':x.ds.map(d=>shortD(d).split(',')[0]).join(', ')}</small></span></label>`}).join('')}</div>`:'';
   h+=`<div class="hhead" style="margin-top:6px"><h2 style="font-size:20px;margin:0">Pack for ${esc(L.place)}</h2><button class="btn" id="tCopy" type="button">Copy list</button></div>`;
