@@ -13,7 +13,7 @@
 /* VOICE: calm, product-grade weather app. IDEA: the outfit card on a weather app; the colour IS the temperature.
    PICTURE: a dressed figure that changes layer by layer, over an hourly ribbon tinted cold→hot.
    COLOUR/TYPE: neutral ground, one temperature-driven hero field; Outfit throughout. LAYOUT: search, hero, hour ribbon, wardrobe. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0e1013);--card:light-dark(#fff,#171a1f);--ink:light-dark(#13161b,#eef0f3);--mute:light-dark(#5e6571,#9aa3ae);--line:light-dark(#e3e6ea,#262a31);--t:#4b8fd6;--on:#fff}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0e1013);--card:light-dark(#fff,#171a1f);--ink:light-dark(#13161b,#eef0f3);--mute:light-dark(#5e6571,#9aa3ae);--line:light-dark(#e3e6ea,#262a31);--t:#4b8fd6;--on:#fff;--night:light-dark(#eef0f4,#1c2026)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -28,6 +28,7 @@ button{cursor:pointer}
 <style>
 header{padding:18px 0 14px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#tabs{order:3}@media(min-width:760px){#tabs{order:0;margin-right:auto;margin-left:14px}}
 .brand{font-weight:700;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .brand i{width:14px;height:14px;border-radius:50%;background:var(--t);display:inline-block;transition:background .6s}
 .search{position:relative;flex:1 1 320px;max-width:520px}
@@ -48,6 +49,7 @@ header{padding:18px 0 14px}
 <header class="wrap">
   <div class="top">
     <div class="brand"><i></i>Dress for it</div>
+    <div class="seg" id="tabs" role="tablist" aria-label="View"><button data-v="forecast">Forecast</button><button data-v="wardrobe">Wardrobe</button></div>
     <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <input id="q" type="search" autocomplete="off" placeholder="City, state — e.g. Boulder, CO" aria-label="US city">
@@ -56,7 +58,7 @@ header{padding:18px 0 14px}
   </div>
   <div class="ctrls">
     <div class="seg" id="mode" role="group" aria-label="Activity">
-      <button data-v="run" aria-pressed="true">Running</button><button data-v="work" aria-pressed="false">Working outside</button>
+      <button data-v="run" aria-pressed="true">Running</button><button data-v="work" aria-pressed="false">Outdoors</button>
     </div>
     <span class="lbl">I run</span>
     <div class="seg" id="pref" role="group" aria-label="Warmth">
@@ -65,6 +67,31 @@ header{padding:18px 0 14px}
     <div class="recent" id="recent"></div>
   </div>
 </header>
+
+<div id="vF">
+<style>
+.hours{padding-block:6px 4px}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.hhead h2{font-size:20px;margin:0;font-weight:600}
+.nav{display:flex;gap:6px}
+.nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.hr{flex:0 0 108px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:0 0 10px;text-align:left;overflow:hidden;transition:transform .15s}
+.hr .bar{height:6px}
+.hr .in{padding:8px 11px 0}.hr .fl+.fl{color:var(--ink);font-weight:500}
+.hr .h{font-size:13px;color:var(--mute);white-space:nowrap}
+.hr .tp{font-size:24px;font-weight:600;line-height:1.1;white-space:nowrap}
+.hr .fl{font-size:12px;color:var(--mute);white-space:nowrap}
+.hr .ic{float:right;margin-top:2px}
+.hr[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);transform:translateY(-2px)}
+.day{flex:0 0 auto;align-self:stretch;writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
+.note{font-size:13px;color:var(--mute);margin:0 0 6px}
+.pp{color:light-dark(#2f6fc0,#7fb2ee);font-weight:500}
+</style>
+<section class="wrap hours" id="vHours">
+  <div class="hhead"><h2>Hour by hour</h2><div class="nav"><button id="prev" aria-label="Earlier">‹</button><button id="next" aria-label="Later">›</button></div></div>
+  <div class="strip" id="strip"></div>
+  </section>
 
 <style>
 .hero{background:var(--t);color:var(--on);transition:background .6s,color .6s}
@@ -81,7 +108,6 @@ header{padding:18px 0 14px}
 .items li{display:flex;gap:10px;align-items:center;background:#ffffff1f;border-radius:12px;padding:9px 12px}
 .items .sw{width:16px;height:16px;border-radius:5px;flex:none;box-shadow:0 0 0 2px #ffffff80}
 .items small{display:block;opacity:.75;font-size:13px;line-height:1.2}
-.msg{padding:40px 0;font-size:18px}
 @media(max-width:640px){.hgrid{grid-template-columns:1fr}.fig{max-height:300px;justify-self:center;width:62%}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.items li{padding:8px 10px;font-size:15px}
 #pref{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}#pref button{font-size:13px;padding:6px 2px;line-height:1.15}}
 </style>
@@ -101,31 +127,33 @@ header{padding:18px 0 14px}
 </section>
 
 <style>
-.hours{padding-block:20px 8px}
-.hhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.hhead h2{font-size:20px;margin:0;font-weight:600}
-.nav{display:flex;gap:6px}
-.nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
-.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
-.hr{flex:0 0 112px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:0 0 10px;text-align:left;overflow:hidden;transition:transform .15s}
-.hr .bar{height:6px}
-.hr .in{padding:8px 11px 0}
-.hr .h{font-size:13px;color:var(--mute);white-space:nowrap}
-.hr .tp{font-size:24px;font-weight:600;line-height:1.1;white-space:nowrap}
-.hr .fl{font-size:12px;color:var(--mute);white-space:nowrap}
-.hr .wear{font-size:12px;line-height:1.3;margin-top:6px;min-height:46px}
-.hr .ic{float:right;margin-top:2px}
-.hr[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);transform:translateY(-2px)}
-.day{flex:0 0 auto;align-self:stretch;writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
-.note{font-size:13px;color:var(--mute);margin:0 0 6px}
-.pp{color:light-dark(#2f6fc0,#7fb2ee);font-weight:500}
+.glance{padding-block:26px 50px}
+.glance h2{font-size:20px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 12px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.fig2{position:relative;height:clamp(220px,32vw,300px)}
+.fig2>svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--t);vertical-align:middle;margin-right:6px}
+.legend i.d{border-top:2px dashed var(--mute)}.legend i.n{height:10px;border:0;background:light-dark(#e8ebf0,#22262d);border-radius:2px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:16px}
+.plan h3{margin:0 0 8px;font-size:16px;font-weight:600}
+.step{display:grid;grid-template-columns:6px minmax(0,1fr);gap:12px;width:100%;text-align:left;border:0;background:none;padding:10px 4px;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step .bar{border-radius:3px}
+.step .tm{font-weight:600;white-space:nowrap}.step .tm span{font-weight:400;color:var(--mute);margin-left:8px}
+.step .chg{font-size:14px;margin-top:2px}.chg b{font-weight:600}.on{color:light-dark(#1f7a4d,#6fd3a0)}.off{color:light-dark(#b23a2a,#ff8a78)}
+.step .all{font-size:13px;color:var(--mute);margin-top:2px}
 </style>
-<section class="wrap hours">
-  <div class="hhead"><h2>Hour by hour</h2><div class="nav"><button id="prev" aria-label="Earlier">‹</button><button id="next" aria-label="Later">›</button></div></div>
-  <div class="strip" id="strip"></div>
-  <p class="note" id="src">Forecast: Open-Meteo. Temperatures °F, wind mph. “Dress for” = feels-like temperature adjusted by your warmth setting.</p>
+<section class="wrap glance">
+  <h2>Temperature &amp; layers</h2>
+  <p class="sub" id="gsub">When it peaks and dips, and when to add or shed a layer (6 am–10 pm).</p>
+  <div class="card"><div class="fig2"><svg id="chart" aria-label="Hourly temperature and real-feel chart"></svg></div>
+    <div class="legend"><span><i></i>Temperature</span><span><i class="d"></i>Real feel</span><span><i class="n"></i>Night</span><span>Tap the chart to pick an hour</span></div></div>
+  <div class="plan" id="plan"></div>
+  <p class="note" style="margin-top:14px">Forecast from Open-Meteo. °F, mph. Real feel accounts for wind and humidity; “dress for” is real feel adjusted by your warmth setting.</p>
 </section>
-
+</div>
 <style>
 .ward{padding-block:20px 60px}
 .ward h2{font-size:20px;margin:0 0 4px;font-weight:600}
@@ -148,9 +176,9 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 @media(max-width:720px){.wtab thead{display:none}.wtab tr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;padding:10px 8px;border-bottom:1px solid var(--line)}
 .wtab td{border:0;padding:0}.wtab td.nm{grid-column:2}.wtab td:last-child{grid-row:1;grid-column:3}.wtab td.mt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 60px 60px;gap:6px}.wtab td.mt input[type=number]{width:100%}}
 </style>
-<section class="wrap ward">
+<section class="wrap ward" id="vWard" hidden>
   <h2 id="wtitle">My running wardrobe</h2>
-  <p>Each item shows up when the “dress for” temperature is within its range (leave a side blank for no limit) and its condition is met. In each slot the first matching item wins, and items with a condition are checked first. Rename items to your own gear and pick their colours, and the figure will wear them. Changes save in this browser.</p>
+  <p>An item is worn when the “dress for” temperature is in its range and its condition is met. Blank means no limit; per slot, conditional items win, then the first match. Saved in this browser.</p>
   <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · condition · from–to °F</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
   <div class="wbtns"><button class="btn pri" id="add">Add item</button><button class="btn" id="reset">Reset this list to defaults</button></div>
   <details><summary>Back up or move your wardrobe to another device</summary>
@@ -180,11 +208,11 @@ work:[
  ['base','T-shirt','#8a9bb0',45,N,''],['base','Thermal base layer','#7a5fb0',N,45,''],
  ['shirt','Long-sleeve flannel','#b5473a',N,68,''],
  ['mid','Hoodie or fleece','#6b7a8f',N,56,''],
- ['outer','Rain jacket','#f2c230',33,72,'wet'],['outer','Light jacket','#4a6b8a',46,62,'wind'],['outer','Chore jacket','#a8743a',35,46,''],['outer','Insulated work jacket','#3e4a3d',N,35,''],
- ['bottom','Shorts','#6d6250',78,N,''],['bottom','Work pants','#6d6250',36,78,''],['bottom','Lined work pants','#4f473a',N,36,''],
- ['hands','Work gloves','#c9a86a',36,N,''],['hands','Insulated gloves','#3a3f4a',N,36,''],
- ['feet','Waterproof boots','#5b4636',N,N,'wet'],['feet','Boots + wool socks','#7a5a3c',N,45,''],['feet','Work boots','#7a5a3c',45,N,''],
- ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Hi-vis vest or headlamp','#c8f031',N,N,'dark'],['extra','Extra water','#3aa0d8',N,N,'hot'],['extra','Hand warmers','#e2564c',N,25,'']]};
+ ['outer','Rain jacket','#f2c230',33,72,'wet'],['outer','Light jacket','#4a6b8a',46,62,'wind'],['outer','Chore jacket','#a8743a',35,46,''],['outer','Insulated jacket','#3e4a3d',N,35,''],
+ ['bottom','Shorts','#6d6250',78,N,''],['bottom','Pants','#6d6250',36,78,''],['bottom','Lined pants','#4f473a',N,36,''],
+ ['hands','Gloves','#c9a86a',36,N,''],['hands','Insulated gloves','#3a3f4a',N,36,''],
+ ['feet','Waterproof boots','#5b4636',N,N,'wet'],['feet','Boots + wool socks','#7a5a3c',N,45,''],['feet','Boots','#7a5a3c',45,N,''],
+ ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Headlamp or hi-vis','#c8f031',N,N,'dark'],['extra','Extra water','#3aa0d8',N,N,'hot'],['extra','Hand warmers','#e2564c',N,25,'']]};
 const mk=m=>DEF[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]}));
 const ls={get(k,d){try{const v=localStorage.getItem('dfi_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dfi_'+k,JSON.stringify(v))}catch(e){}}};
 const S={mode:ls.get('mode','run'),pref:ls.get('pref',{run:1,work:0}),ward:ls.get('ward',null)||{run:mk('run'),work:mk('work')},recent:ls.get('recent',[]),place:ls.get('place',null),wx:null,idx:0,sel:0};
@@ -225,6 +253,7 @@ async function loadWx(p){
 const WET=c=>(c>=51&&c<=67)||(c>=71&&c<=86)||c>=95, SNOW=c=>(c>=71&&c<=77)||c===85||c===86;
 function wdesc(c){return c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorms'}
 function conds(w,eff){const c={'':true};c.sun=w.day&&w.code<=2;c.uv=w.uv>=3;c.snow=SNOW(w.code)||(w.pop>=50&&w.temp<=33);c.wet=c.snow||WET(w.code)||w.pop>=50;c.wind=w.wind>=15||w.gust>=25;c.dark=!w.day;c.hot=eff>=75;return c}
+const chill=w=>w.temp<=50&&w.wind>3?Math.round(35.74+.6215*w.temp-35.75*w.wind**.16+.4275*w.temp*w.wind**.16):null;
 const effT=w=>Math.round(w.feel+(S.pref[S.mode]||0)*5);
 
 /* ---------- outfit rules ---------- */
@@ -290,8 +319,8 @@ const dayName=t=>{const[y,m,d]=t.slice(0,10).split('-').map(Number);return new D
 function render(){
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
   document.querySelectorAll('#pref button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(S.pref[S.mode]||0)));
-  document.querySelector('#pref').previousElementSibling.textContent=S.mode==='run'?'I run':'I work';
-  $('wtitle').textContent=S.mode==='run'?'My running wardrobe':'My work-outside wardrobe';
+  document.querySelector('#pref').previousElementSibling.textContent=S.mode==='run'?'I run':'I feel';
+  $('wtitle').textContent=S.mode==='run'?'My running wardrobe':'My outdoors wardrobe';
   $('recent').innerHTML=S.recent.map((r,i)=>`<button data-i="${i}">${esc(r.name)}, ${esc(r.st)}</button>`).join('');
   renderWard();
   if(!S.wx)return;
@@ -300,16 +329,18 @@ function render(){
   document.querySelector('meta[name=theme-color]').content=rgb(col);
   $('where').textContent=S.place.name+', '+S.place.st+' · '+(S.sel===0?'Right now':dayName(w.t));
   $('when').textContent=(S.sel===0?'Now':fmtH(w.t))+' · '+wdesc(w.code);
-  $('stats').innerHTML=`<span>Temp <b>${Math.round(w.temp)}°</b></span><span>Feels <b>${Math.round(w.feel)}°</b></span><span>Wind <b>${Math.round(w.wind)} mph</b>${w.gust>=20?` <b>(gusts ${Math.round(w.gust)})</b>`:''}</span><span>Rain <b>${w.pop}%</b></span><span>Humidity <b>${w.rh}%</b></span>${w.day?`<span>UV <b>${Math.round(w.uv)}</b></span>`:''}`;
+  $('stats').innerHTML=`<span>Temp <b>${Math.round(w.temp)}°</b></span><span>Real feel <b>${Math.round(w.feel)}°</b></span>${chill(w)!=null?`<span>Wind chill <b>${chill(w)}°</b></span>`:''}<span>Wind <b>${Math.round(w.wind)} mph</b>${w.gust>=20?` <b>(gusts ${Math.round(w.gust)})</b>`:''}</span><span>Rain <b>${w.pop}%</b></span><span>Humidity <b>${w.rh}%</b></span>${w.day?`<span>UV <b>${Math.round(w.uv)}</b></span>`:''}`;
   $('dress').innerHTML=`<span>Dress for</span><strong>${o.eff}°F</strong>`;
   const worn=[...Object.keys(SLOTS).filter(k=>o.pick[k]).map(k=>o.pick[k]),...o.extras];
   $('items').innerHTML=worn.map(it=>`<li><span class="sw" style="background:${esc(it.color)}"></span><span>${esc(it.name)}<small>${SLOTS[it.slot]} · ${esc(why(it,o.c))}</small></span></li>`).join('')||'<li>Nothing in your wardrobe matches — add an item below.</li>';
   $('fig').innerHTML=figure(o);
   let html='',last='';
   S.wx.forEach((x,i)=>{const d=x.t.slice(0,10);if(d!==last&&i>0)html+=`<div class="day">${dayName(x.t)}</div>`;last=d;
-    const ox=outfit(x),c=tcol(ox.eff),top=ox.pick.outer||ox.pick.mid||ox.pick.shirt||ox.pick.base,bot=ox.pick.bottom;
-    html+=`<button class="hr" data-i="${i}" aria-pressed="${i===S.sel}"><div class="bar" style="background:${rgb(c)}"></div><div class="in">${icon(x)}<div class="h">${i===0?'Now':fmtH(x.t)}${x.pop>=30?` · <span class="pp">${x.pop}%</span>`:''}</div><div class="tp">${Math.round(x.temp)}°</div><div class="fl">dress for ${ox.eff}°</div><div class="wear">${[top,bot].filter(Boolean).map(t=>esc(t.name)).join(' + ')}</div></div></button>`});
+    const ox=outfit(x),c=tcol(ox.eff);
+    html+=`<button class="hr" data-i="${i}" aria-pressed="${i===S.sel}"><div class="bar" style="background:${rgb(c)}"></div><div class="in">${icon(x)}<div class="h">${i===0?'Now':fmtH(x.t)}${x.pop>=30?` · <span class="pp">${x.pop}%</span>`:''}</div><div class="tp">${Math.round(x.temp)}°</div><div class="fl">real feel ${Math.round(x.feel)}°</div><div class="fl">dress for ${ox.eff}°</div></div></button>`});
   $('strip').innerHTML=html;
+  $('gsub').textContent=S.mode==='run'?'When it peaks and dips, and how your kit changes by time of day, to help pick when to run (6 am–10 pm).':'When it peaks and dips, and when to add or shed a layer through the day (6 am–10 pm).';
+  drawChart();renderPlan();
   renderWard(o);
 }
 function renderWard(o){
@@ -345,6 +376,65 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').va
 $('load').onclick=()=>{try{const j=JSON.parse($('json').value);if(!Array.isArray(j.run)||!Array.isArray(j.work))throw 0;
   const clean=a=>a.map((x,i)=>({id:String(x.id||'i'+i+Date.now()),slot:SLOTS[x.slot]?x.slot:'extra',name:String(x.name||'Item'),color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#888888',min:x.min==null||x.min===''?null:+x.min,max:x.max==null||x.max===''?null:+x.max,when:CONDS[x.when]!==undefined?x.when:''}));
   S.ward={run:clean(j.run),work:clean(j.work)};save();render();$('jmsg').textContent='Loaded.'}catch(e){$('jmsg').textContent='That doesn’t look like a wardrobe backup.'}};
+
+/* ---------- chart ---------- */
+const svgC=$('chart');let CX=null;
+function drawChart(){
+  const W=svgC.clientWidth,H=svgC.clientHeight;if(!S.wx||!W)return;
+  const d=S.wx,n=d.length,L=W<520?28:36,R=10,T=26,B=24;
+  const vals=d.flatMap(x=>[x.temp,x.feel]),lo=Math.floor(Math.min(...vals)/5)*5-2,hi=Math.ceil(Math.max(...vals)/5)*5+2;
+  const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(hi-v)*(H-T-B)/(hi-lo);CX={X,n,L,R,W};
+  let g='<defs><linearGradient id="tg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="'+Y(hi)+'" y2="'+Y(lo)+'">';
+  for(let k=0;k<=8;k++){const v=hi-(hi-lo)*k/8;g+=`<stop offset="${k/8}" stop-color="${rgb(tcol(v))}"/>`}
+  g+='</linearGradient></defs>';
+  // night bands
+  let i=0;while(i<n){if(!d[i].day){let j=i;while(j<n&&!d[j].day)j++;g+=`<rect x="${X(Math.max(i-.5,0))}" y="${T-14}" width="${X(Math.min(j-.5,n-1))-X(Math.max(i-.5,0))}" height="${H-B-T+14}" fill="light-dark(#eef0f4,#1d2127)" style="fill:var(--night)"/>`;i=j}else i++}
+  // grid
+  const step=hi-lo>40?10:5;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}°</text>`;
+  d.forEach((x,k)=>{const h=+x.t.slice(11,13);if(h===0)g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${T-14}" y2="${H-B}" stroke="var(--mute)" stroke-opacity=".5"/><text x="${X(k)+4}" y="${T-4}" font-size="11" fill="var(--mute)">${dayName(x.t).slice(0,3)}</text>`;
+    if(h%(W<520?6:3)===0&&k>0&&k<n-1)g+=`<text x="${X(k)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mute)">${h%12||12}${h<12?'a':'p'}</text>`});
+  const line=key=>d.map((x,k)=>(k?'L':'M')+X(k).toFixed(1)+' '+Y(x[key]).toFixed(1)).join('');
+  g+=`<path d="${line('temp')}L${X(n-1)} ${H-B}L${X(0)} ${H-B}Z" fill="url(#tg)" opacity=".16"/>`;
+  g+=`<path d="${line('feel')}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<path d="${line('temp')}" fill="none" stroke="url(#tg)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // daily high/low (only days with 6+ hours shown)
+  const days={};d.forEach((x,k)=>{(days[x.t.slice(0,10)]??=[]).push(k)});
+  for(const ks of Object.values(days)){if(ks.length<12)continue;
+    const mx=ks.reduce((a,b)=>d[b].temp>d[a].temp?b:a),mn=ks.reduce((a,b)=>d[b].temp<d[a].temp?b:a);
+    for(const[k,up]of[[mx,1],[mn,0]]){const xx=Math.min(Math.max(X(k),L+26),W-R-18);g+=`<circle cx="${X(k)}" cy="${Y(d[k].temp)}" r="4.5" fill="var(--card)" stroke="${rgb(tcol(d[k].temp))}" stroke-width="2.5"/><text x="${xx}" y="${Y(d[k].temp)+(up?-10:18)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${up?'High':'Low'} ${Math.round(d[k].temp)}°</text>`}}
+  const sx=X(S.sel);g+=`<line x1="${sx}" x2="${sx}" y1="${T-14}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${sx}" cy="${Y(d[S.sel].temp)}" r="6" fill="var(--ink)"/>`;
+  svgC.innerHTML=g;
+}
+const chartRO=new ResizeObserver(drawChart);chartRO.observe(svgC);
+svgC.addEventListener('click',e=>{if(!CX)return;const r=svgC.getBoundingClientRect(),k=Math.round((e.clientX-r.left-CX.L)/((CX.W-CX.L-CX.R)/(CX.n-1)));S.sel=Math.max(0,Math.min(CX.n-1,k));render()});
+
+/* ---------- layer plan ---------- */
+function renderPlan(){
+  const d=S.wx,days={};
+  d.forEach((x,k)=>{const h=+x.t.slice(11,13);if(h>=6&&h<=22)(days[x.t.slice(0,10)]??=[]).push(k)});
+  let html='';
+  Object.entries(days).slice(0,2).forEach(([day,ks],di)=>{
+    const groups=[];
+    for(const k of ks){const o=outfit(d[k]),items=Object.keys(SLOTS).filter(s=>s!=='extra'&&o.pick[s]).map(s=>o.pick[s]),sig=items.map(x=>x.id).join();
+      const g=groups[groups.length-1];if(g&&g.sig===sig){g.ks.push(k);g.eff.push(o.eff)}else groups.push({sig,items,ks:[k],eff:[o.eff]})}
+    html+=`<div class="card"><h3>${di===0&&ks[0]===0?'Rest of today':dayName(d[ks[0]].t)}</h3>`;
+    groups.forEach((g,gi)=>{const a=g.ks[0],b=g.ks[g.ks.length-1],end=fmtH(d[b].t),avg=g.eff.reduce((x,y)=>x+y)/g.eff.length;
+      const lo=Math.min(...g.eff),hi=Math.max(...g.eff);
+      let chg;
+      if(gi===0)chg=`<b>Start in:</b> ${g.items.map(x=>esc(x.name)).join(', ')}`;
+      else{const prev=groups[gi-1].items,pid=new Set(prev.map(x=>x.id)),nid=new Set(g.items.map(x=>x.id));
+        const off=prev.filter(x=>!nid.has(x.id)),on=g.items.filter(x=>!pid.has(x.id));
+        chg=[off.length?`<span class="off"><b>Take off</b> ${off.map(x=>esc(x.name)).join(', ')}</span>`:'',on.length?`<span class="on"><b>Put on</b> ${on.map(x=>esc(x.name)).join(', ')}</span>`:''].filter(Boolean).join(' · ')}
+      html+=`<button class="step" data-i="${a}"><span class="bar" style="background:${rgb(tcol(avg))}"></span><span><span class="tm">${a===0?'Now':fmtH(d[a].t)}${b>a?'–'+end:''}<span>dress for ${lo===hi?lo:lo+'–'+hi}°</span></span><div class="chg">${chg}</div>${gi?`<div class="all">${g.items.map(x=>esc(x.name)).join(', ')}</div>`:''}</span></button>`});
+    html+='</div>'});
+  $('plan').innerHTML=html||'<div class="card">No daytime hours left in the forecast window.</div>';
+}
+$('plan').addEventListener('click',e=>{const b=e.target.closest('.step');if(b){S.sel=+b.dataset.i;render();window.scrollTo({top:$('hero').offsetTop-8,behavior:'smooth'})}});
+
+/* ---------- tabs ---------- */
+function route(){const w=location.hash==='#wardrobe';$('vF').hidden=w;$('vWard').hidden=!w;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='wardrobe')===w));if(!w)drawChart()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='wardrobe')location.hash='wardrobe';else history.replaceState(null,'',location.pathname+location.search),route();window.scrollTo(0,0)});
+window.addEventListener('hashchange',route);route();
 
 render();
 loadWx(S.place||{name:'Atlanta',st:'GA',lat:33.749,lon:-84.388});
