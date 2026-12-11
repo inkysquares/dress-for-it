@@ -176,6 +176,9 @@ header{padding:18px 0 14px}
 .wtab input,.wtab select{height:40px;border:1px solid var(--line);border-radius:9px;background:transparent;padding:0 8px;font-size:16px;width:100%}
 .wtab input[type=number]{width:72px}
 .wtab td.mt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wtab td.mt select{width:auto}
+.rules{display:grid;gap:6px;flex-basis:100%;margin-top:2px}.rule{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rx{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--mute);font-size:18px;line-height:1}
+.radd{justify-self:start;border:0;background:none;color:var(--ink);font-weight:500;font-size:14px;padding:6px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
 .rng{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:14px}.nost{color:var(--mute);font-size:13px;padding:0 6px}
 .wprev{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:10px}.wprev p{margin:0;color:var(--mute);font-size:14px}
 .wtab tr.new td{background:light-dark(#fff8e1,#2a2618)}
@@ -189,15 +192,15 @@ details{margin-top:14px}
 summary{cursor:pointer;color:var(--mute);min-height:32px}
 textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px;font:13px/1.4 ui-monospace,monospace}
 @media(max-width:720px){.wtab thead{display:none}.wtab tr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;padding:10px 8px;border-bottom:1px solid var(--line)}
-.wtab td{border:0;padding:0}.wtab td.nm{grid-column:2}.wtab td:last-child{grid-row:1;grid-column:3}.wtab td.mt{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wtab td.mt select{width:100%}.rng input[type=number]{width:100%;min-width:0}.rng{display:flex}.rng span:last-child{display:none}}
+.wtab td{border:0;padding:0}.wtab td.nm{grid-column:2}.wtab td:last-child{grid-row:1;grid-column:3}.wtab td.mt{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wtab td.mt select{width:100%}.rng input[type=number]{width:100%;min-width:0}.rng{display:flex}.rng span:last-child{display:none}.rules{grid-column:1/-1}.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}}
 </style>
 <section class="wrap ward" id="vWard" hidden>
   <a class="back" href="#">‹ Back to forecast</a>
   <div class="seg" id="wmode" role="group" aria-label="Wardrobe" style="margin-bottom:12px"><button data-v="run">Running</button><button data-v="work">Outdoors</button></div>
   <h2 id="wtitle">My running wardrobe</h2>
   <div class="card wprev" id="wprev" hidden><div class="tfig"><svg id="wpfig" viewBox="0 0 200 330" aria-label="Preview"></svg></div><p id="wptx"></p></div>
-  <p>Worn when “dress for” is in range and the condition matches. Blank = no limit.</p>
-  <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · style · condition · range</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
+  <p>An item is worn when any of its conditions match. Blank range = no limit.</p>
+  <table class="wtab"><thead><tr><th>Colour</th><th>Item</th><th>Slot · style · when to wear</th><th></th></tr></thead><tbody id="wbody"></tbody></table>
   <div class="wbtns"><button class="btn pri" id="add">Add item</button><button class="btn" id="fsave">Save to file</button><label class="btn" style="cursor:pointer">Load from file<input type="file" id="fload" accept=".json,application/json" hidden></label><button class="btn" id="reset">Reset this list to defaults</button></div>
   <details><summary>Back up or move your wardrobe to another device</summary>
     <textarea id="json" spellcheck="false"></textarea>
@@ -313,9 +316,17 @@ work:[
  ['hands','Gloves','#c9a86a',36,N,''],['hands','Insulated gloves','#3a3f4a',N,36,''],
  ['feet','Waterproof boots','#5b4636',N,N,'wet'],['feet','Boots + wool socks','#7a5a3c',N,45,''],['feet','Shoes or boots','#7a5a3c',45,N,''],
  ['extra','Sunglasses','#111',N,N,'sun'],['extra','Sunscreen','#f5a623',N,N,'uv'],['extra','Headlamp or hi-vis','#c8f031',N,N,'dark'],['extra','Extra water','#3aa0d8',N,N,'hot'],['extra','Hand warmers','#e2564c',N,25,'']]};
-const mk=m=>DEF[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]}));
+const num=v=>v==null||v===''||isNaN(+v)?null:+v;
+const hex6=c=>{c=String(c||'');if(/^#[0-9a-f]{3}$/i.test(c))c='#'+[...c.slice(1)].map(x=>x+x).join('');return/^#[0-9a-f]{6}$/i.test(c)?c:'#888888'};
+function normList(a){const out=[],by={};
+  for(const x of a||[]){const rules=(Array.isArray(x.rules)?x.rules:[{when:x.when,min:x.min,max:x.max}]).map(r=>({when:CONDS[r&&r.when]!==undefined?r.when:'',min:num(r&&r.min),max:num(r&&r.max)}));
+    const slot=SLOTS[x.slot]?x.slot:'extra',name=String(x.name||'Item'),k=slot+'|'+name.trim().toLowerCase();
+    if(by[k]){for(const r of rules)if(!by[k].rules.some(q=>q.when===r.when&&q.min===r.min&&q.max===r.max))by[k].rules.push(r)}
+    else{const it={id:String(x.id||'i'+out.length+'_'+Date.now()),slot,name,color:hex6(x.color),style:typeof x.style==='string'?x.style:'',rules:rules.length?rules:[{when:'',min:null,max:null}]};by[k]=it;out.push(it)}}
+  return out}
+const mk=m=>normList(DEF[m].map((r,i)=>({id:m+i+'_'+Math.random().toString(36).slice(2,6),slot:r[0],name:r[1],color:r[2],min:r[3],max:r[4],when:r[5]})));
 const ls={get(k,d){try{const v=localStorage.getItem('dfi_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dfi_'+k,JSON.stringify(v))}catch(e){}}};
-function migrate(){if(ls.get('wv',1)<3){for(const m of['run','work'])if(!S.ward[m].some(x=>/sunglass/i.test(x.name)))S.ward[m].push({id:m+'sg_'+Date.now(),slot:'extra',name:'Sunglasses',color:'#111111',min:null,max:null,when:'sun'});ls.set('wv',3);ls.set('ward',S.ward)}}
+function migrate(){if(ls.get('wv',1)<3){for(const m of['run','work'])if(!S.ward[m].some(x=>/sunglass/i.test(x.name)))S.ward[m].push({id:m+'sg_'+Date.now(),slot:'extra',name:'Sunglasses',color:'#111111',min:null,max:null,when:'sun'});ls.set('wv',3)}S.ward={run:normList(S.ward.run),work:normList(S.ward.work)};ls.set('ward',S.ward)}
 const S={mode:ls.get('mode','run'),pref:ls.get('pref',{run:1,work:0}),ward:(()=>{const WV=2,old=ls.get('ward',null);if(old&&ls.get('wv',1)>=WV)return old;if(old)ls.set('ward_backup',old);ls.set('wv',WV);const w={run:mk('run'),work:mk('work')};ls.set('ward',w);return w})(),recent:ls.get('recent',[]),place:ls.get('place',null),wx:null,idx:0,sel:0};
 migrate();
 const $=id=>document.getElementById(id);
@@ -377,13 +388,13 @@ function badges(x){let b='';if(x.aqi!=null&&x.aqi>100)b+=`<span class="bd" style
 
 /* ---------- outfit rules ---------- */
 function outfit(w,m=S.mode,x=0){
-  const eff=effT(w,m,x),c=conds(w,eff),inR=it=>(it.min==null||eff>=it.min)&&(it.max==null||eff<it.max)&&c[it.when||''];
-  const list=S.ward[m],pick={},extras=[];
-  for(const it of list)if(it.slot==='extra'&&inR(it))extras.push(it);
-  for(const s of Object.keys(SLOTS)){if(s==='extra')continue;const cand=list.filter(it=>it.slot===s&&inR(it));cand.sort((a,b)=>(b.when?1:0)-(a.when?1:0));if(cand[0])pick[s]=cand[0]}
-  return{eff,c,pick,extras};
+  const eff=effT(w,m,x),c=conds(w,eff),list=S.ward[m],pick={},extras=[],hit=new Map();
+  for(const it of list){let best=null;for(const r of it.rules||[])if((r.min==null||eff>=r.min)&&(r.max==null||eff<r.max)&&c[r.when||''])if(!best||(r.when&&!best.when))best=r;if(best)hit.set(it.id,best)}
+  for(const it of list)if(it.slot==='extra'&&hit.has(it.id))extras.push(it);
+  for(const s of Object.keys(SLOTS)){if(s==='extra')continue;const cand=list.filter(it=>it.slot===s&&hit.has(it.id));cand.sort((a,b)=>(hit.get(b.id).when?1:0)-(hit.get(a.id).when?1:0));if(cand[0])pick[s]=cand[0]}
+  return{eff,c,pick,extras,hit};
 }
-function why(it,c){if(it.when)return CONDS[it.when];if(it.min!=null&&it.max!=null)return it.min+'–'+it.max+'°F';if(it.min!=null)return it.min+'°F and up';if(it.max!=null)return'below '+it.max+'°F';return'always'}
+function why(r){if(!r)return'';if(r.when)return CONDS[r.when];if(r.min!=null&&r.max!=null)return r.min+'–'+r.max+'°F';if(r.min!=null)return r.min+'°F and up';if(r.max!=null)return'below '+r.max+'°F';return'always'}
 
 /* ---------- figure ---------- */
 const TOP={none:'Sleeveless / vest',short:'Short sleeve',long:'Long sleeve'};
@@ -459,7 +470,7 @@ function render(){
   $('dress').innerHTML=`<span>Dress for</span><strong>${o.eff}°F</strong>`;
   $('adv').innerHTML=advice(w).map(t=>`<div>${t}</div>`).join('');
   const worn=[...Object.keys(SLOTS).filter(k=>o.pick[k]).map(k=>o.pick[k]),...o.extras];
-  $('items').innerHTML=worn.map(it=>`<li><span class="sw" style="background:${esc(it.color)}"></span><span>${esc(it.name)}<small>${SLOTS[it.slot]} · ${esc(why(it,o.c))}</small></span></li>`).join('')||'<li>Nothing in your wardrobe matches — add an item below.</li>';
+  $('items').innerHTML=worn.map(it=>`<li><span class="sw" style="background:${esc(it.color)}"></span><span>${esc(it.name)}<small>${SLOTS[it.slot]} · ${esc(why(o.hit.get(it.id)))}</small></span></li>`).join('')||'<li>Nothing in your wardrobe matches — add an item below.</li>';
   $('fig').innerHTML=figure(o);
   let html='',last='';
   S.wx.forEach((x,i)=>{const d=x.t.slice(0,10);if(d!==last&&i>0)html+=`<div class="day">${dayName(x.t)}</div>`;last=d;
@@ -473,7 +484,7 @@ function render(){
 function renderWard(o){
   o=o||(S.wx?outfit(S.wx[S.sel]):null);const worn=new Set(o?[...Object.values(o.pick),...o.extras].map(x=>x.id):[]);
   const opt=(m,v)=>Object.entries(m).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
-  $('wbody').innerHTML=S.ward[S.mode].map(it=>`<tr data-id="${esc(it.id)}" class="${worn.has(it.id)?'worn':''}"><td><input type="color" data-f="color" value="${esc(it.color)}" aria-label="Colour"></td><td class="nm"><input data-f="name" value="${esc(it.name)}" aria-label="Item name"></td><td class="mt"><select data-f="slot" aria-label="Slot">${opt(SLOTS,it.slot)}</select>${STY[it.slot]?`<select data-f="style" aria-label="Style">${opt(STY[it.slot],styleOf(it))}</select>`:'<span class="nost">No style</span>'}<select data-f="when" aria-label="Condition">${opt(CONDS,it.when||'')}</select><span class="rng"><input type="number" data-f="min" value="${it.min??''}" placeholder="from" aria-label="From °F"><span>–</span><input type="number" data-f="max" value="${it.max??''}" placeholder="to" aria-label="Up to °F"><span>°F</span></span></td><td><button class="x" aria-label="Remove">✕</button></td></tr>`).join('');
+  $('wbody').innerHTML=S.ward[S.mode].map(it=>`<tr data-id="${esc(it.id)}" class="${worn.has(it.id)?'worn':''}"><td><input type="color" data-f="color" value="${esc(it.color)}" aria-label="Colour"></td><td class="nm"><input data-f="name" value="${esc(it.name)}" aria-label="Item name"></td><td class="mt"><select data-f="slot" aria-label="Slot">${opt(SLOTS,it.slot)}</select>${STY[it.slot]?`<select data-f="style" aria-label="Style">${opt(STY[it.slot],styleOf(it))}</select>`:'<span class="nost">No style</span>'}<div class="rules">${it.rules.map((r,ri)=>`<div class="rule" data-r="${ri}"><select data-f="when" aria-label="Condition">${opt(CONDS,r.when||'')}</select><span class="rng"><input type="number" data-f="min" value="${r.min??''}" placeholder="from" aria-label="From °F"><span>–</span><input type="number" data-f="max" value="${r.max??''}" placeholder="to" aria-label="Up to °F"><span>°F</span></span>${it.rules.length>1?'<button class="rx" type="button" aria-label="Remove condition">−</button>':''}</div>`).join('')}<button class="radd" type="button">+ Add condition</button></div></td><td><button class="x" aria-label="Remove">✕</button></td></tr>`).join('');
   $('json').value=JSON.stringify(S.ward);
   if(o){$('wprev').hidden=false;$('wpfig').innerHTML=figure(o);$('wpfig').parentNode.style.background=rgb(tcol(o.eff));$('wptx').textContent=(S.sel===0?'Right now':fmtH(S.wx[S.sel].t))+' in '+placeName(S.place)+', dressing for '+o.eff+'°F. Edits show here instantly.'}
 }
@@ -503,16 +514,17 @@ const scr=d=>$('strip').scrollBy({left:d*$('strip').clientWidth*.8,behavior:'smo
 $('prev').onclick=()=>scr(-1);$('next').onclick=()=>scr(1);
 document.addEventListener('keydown',e=>{if(!S.wx||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'&&S.sel<S.wx.length-1){S.sel++;render()}if(e.key==='ArrowLeft'&&S.sel>0){S.sel--;render()}});
 $('wbody').addEventListener('change',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;const it=S.ward[S.mode].find(x=>x.id===tr.dataset.id);if(!it)return;
-  let v=e.target.value;if(f==='min'||f==='max')v=v===''?null:+v;it[f]=v;if(f==='slot')delete it.style;save();render()});
-$('wbody').addEventListener('click',e=>{if(!e.target.closest('.x'))return;const id=e.target.closest('tr').dataset.id;S.ward[S.mode]=S.ward[S.mode].filter(x=>x.id!==id);save();render()});
-$('add').onclick=()=>{const id='u'+Date.now();S.ward[S.mode].unshift({id,slot:'base',style:'short',name:'New item',color:'#888888',min:null,max:null,when:''});save();render();const tr=$('wbody').querySelector(`tr[data-id="${id}"]`);tr.classList.add('new');tr.scrollIntoView({behavior:'smooth',block:'center'});tr.querySelector('input[data-f=name]').select()};
+  let v=e.target.value;if(f==='min'||f==='max')v=num(v);const rr=e.target.closest('.rule');if(rr)it.rules[+rr.dataset.r][f]=v;else{it[f]=v;if(f==='slot')it.style=''}save();render()});
+$('wbody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const id=tr.dataset.id,it=S.ward[S.mode].find(x=>x.id===id);if(!it)return;
+  if(e.target.closest('.x')){S.ward[S.mode]=S.ward[S.mode].filter(x=>x.id!==id)}else if(e.target.closest('.rx')){it.rules.splice(+e.target.closest('.rule').dataset.r,1)}else if(e.target.closest('.radd')){it.rules.push({when:'',min:null,max:null})}else return;
+  save();render();if(e.target.closest&&e.target.classList.contains('radd')){const t=$('wbody').querySelector(`tr[data-id="${id}"] .rule:last-child select`);if(t)t.focus()}});
+$('add').onclick=()=>{const id='u'+Date.now();S.ward[S.mode].unshift({id,slot:'base',style:'short',name:'New item',color:'#888888',rules:[{when:'',min:null,max:null}]});save();render();const tr=$('wbody').querySelector(`tr[data-id="${id}"]`);tr.classList.add('new');tr.scrollIntoView({behavior:'smooth',block:'center'});tr.querySelector('input[data-f=name]').select()};
 let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to reset';setTimeout(()=>{armed=false;$('reset').textContent='Reset this list to defaults'},3000);return}armed=false;S.ward[S.mode]=mk(S.mode);save();render()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('jmsg').textContent='Copied.'}catch(e){$('json').select();$('jmsg').textContent='Select-all is on, copy it manually.'}};
 $('fsave').onclick=()=>{const b=new Blob([JSON.stringify(S.ward,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-wardrobe.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('fload').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('json').value=await f.text();e.target.value='';$('load').click();$('wbody').scrollIntoView({behavior:'smooth'})};
 $('load').onclick=()=>{try{const j=JSON.parse($('json').value);if(!Array.isArray(j.run)||!Array.isArray(j.work))throw 0;
-  const clean=a=>a.map((x,i)=>({style:typeof x.style==='string'?x.style:'',id:String(x.id||'i'+i+Date.now()),slot:SLOTS[x.slot]?x.slot:'extra',name:String(x.name||'Item'),color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#888888',min:x.min==null||x.min===''?null:+x.min,max:x.max==null||x.max===''?null:+x.max,when:CONDS[x.when]!==undefined?x.when:''}));
-  S.ward={run:clean(j.run),work:clean(j.work)};save();render();$('jmsg').textContent='Loaded.'}catch(e){$('jmsg').textContent='That doesn’t look like a wardrobe backup.'}};
+  S.ward={run:normList(j.run),work:normList(j.work)};save();render();$('jmsg').textContent='Loaded.'}catch(e){$('jmsg').textContent='That doesn’t look like a wardrobe backup.'}};
 
 /* ---------- chart ---------- */
 const svgC=$('chart');let CX=null;
